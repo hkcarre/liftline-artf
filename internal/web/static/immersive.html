@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LiftLine Immersive | Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/examples/js/controls/OrbitControls.js"></script>
+<style>
+:root{
+  --bg:#0c0c14;--surface:#141420;--surface2:#1a1a2a;--border:#2a2a3a;
+  --text:#f0f0f5;--secondary:#8e8ea0;--tertiary:#5a5a6e;
+  --accent:#FE5000;--accent-dim:rgba(254,80,0,.08);--accent-border:rgba(254,80,0,.2);
+  --positive:#34d399;--negative:#f87171;--blue:#60a5fa;--amber:#fbbf24;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;height:100vh}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:16px;
+  padding:0 32px;height:52px;background:rgba(12,12,20,.85);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.tb-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.platform-logo{height:18px;width:auto;opacity:.9}
+.tb-sep{width:1px;height:20px;background:var(--border)}
+.tb-brand{font-size:15px;font-weight:600;letter-spacing:-.2px;color:var(--text)}
+.tb-nav{display:flex;gap:2px;margin-left:24px}
+.tb-nav a{font-size:13px;color:var(--secondary);text-decoration:none;padding:6px 14px;border-radius:6px;transition:all .15s}
+.tb-nav a:hover{color:var(--text);background:var(--surface2)}
+.tb-nav a.active{color:var(--accent);background:var(--accent-dim)}
+
+#canvas3d{position:fixed;top:52px;left:0;right:0;bottom:0;cursor:grab}
+#canvas3d:active{cursor:grabbing}
+
+.hud{position:fixed;z-index:50;pointer-events:none}
+.hud-panel{background:rgba(20,20,32,.92);backdrop-filter:blur(12px);border:1px solid var(--border);
+  border-radius:8px;padding:16px;pointer-events:auto}
+
+.hud-left{top:68px;left:16px;width:220px}
+.hud-right{top:68px;right:16px;width:260px}
+.hud-bottom{bottom:16px;left:50%;transform:translateX(-50%)}
+
+.hud-title{font-size:12px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.hud-title::before{content:'';width:3px;height:12px;background:var(--accent);border-radius:1px}
+
+.camp-list-3d{max-height:calc(100vh - 200px);overflow-y:auto}
+.camp-3d{padding:10px 12px;border:1px solid var(--border);border-radius:6px;margin-bottom:6px;
+  cursor:pointer;transition:all .2s;background:transparent}
+.camp-3d:hover{border-color:rgba(254,80,0,.4);background:var(--accent-dim)}
+.camp-3d.active{border-color:var(--accent);background:var(--accent-dim)}
+.camp-3d-name{font-size:11px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.camp-3d-lift{font-size:16px;font-weight:700;margin-top:2px}
+.camp-3d-lift.pos{color:var(--positive)}
+.camp-3d-lift.neg{color:var(--negative)}
+.camp-3d-lift.neu{color:var(--secondary)}
+.camp-3d-meta{font-size:10px;color:var(--tertiary);margin-top:2px}
+
+.detail-panel{max-height:calc(100vh - 200px);overflow-y:auto}
+.detail-name{font-size:14px;font-weight:600;margin-bottom:4px}
+.detail-meta{font-size:11px;color:var(--secondary);margin-bottom:12px}
+.detail-kpi{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.dk{padding:10px;background:rgba(12,12,20,.6);border:1px solid var(--border);border-radius:6px;text-align:center}
+.dk-val{font-size:16px;font-weight:700}
+.dk-val.pos{color:var(--positive)}
+.dk-val.neg{color:var(--negative)}
+.dk-val.accent{color:var(--accent)}
+.dk-val.blue{color:var(--blue)}
+.dk-label{font-size:9px;color:var(--secondary);text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+.detail-rec{margin-top:12px;padding:10px;border-radius:6px;font-size:11px}
+.detail-rec.scale{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);color:var(--positive)}
+.detail-rec.hold{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);color:var(--amber)}
+.detail-rec.pause{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);color:var(--negative)}
+
+.hint{font-size:11px;color:var(--tertiary);text-align:center;padding:8px 20px}
+
+#loader{position:fixed;inset:0;z-index:999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
+#loader.fade-out{opacity:0;pointer-events:none}
+.spinner{width:32px;height:32px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+#fallback2d{display:none;position:fixed;top:52px;left:0;right:0;bottom:0;background:var(--bg);overflow-y:auto;z-index:10}
+#fallback2d.active{display:block}
+.fb-container{max-width:1200px;margin:0 auto;padding:24px 32px}
+.fb-header{text-align:center;margin-bottom:32px;position:relative}
+.fb-title{font-size:28px;font-weight:700;background:linear-gradient(135deg,var(--accent),var(--blue));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.fb-subtitle{font-size:13px;color:var(--secondary);margin-top:6px}
+.fb-badge{display:inline-block;font-size:10px;color:var(--accent);background:var(--accent-dim);
+  border:1px solid var(--accent-border);border-radius:12px;padding:3px 10px;margin-top:8px}
+.fb-layout{display:grid;grid-template-columns:240px 1fr 280px;gap:20px}
+@media(max-width:960px){.fb-layout{grid-template-columns:1fr;}}
+.fb-sidebar{display:flex;flex-direction:column;gap:8px}
+.fb-camp{padding:12px;border:1px solid var(--border);border-radius:8px;cursor:pointer;
+  transition:all .2s;background:var(--surface)}
+.fb-camp:hover{border-color:rgba(254,80,0,.4);background:var(--accent-dim)}
+.fb-camp.active{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 20px rgba(254,80,0,.08)}
+.fb-camp-name{font-size:12px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.fb-camp-lift{font-size:18px;font-weight:700;margin-top:3px}
+.fb-camp-meta{font-size:10px;color:var(--tertiary);margin-top:2px}
+.fb-main{display:flex;flex-direction:column;gap:16px}
+.fb-chart-wrap{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px;position:relative;overflow:hidden}
+.fb-chart-title{font-size:12px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:6px}
+.fb-chart-title::before{content:'';width:3px;height:12px;background:var(--accent);border-radius:1px}
+.fb-canvas{width:100%;height:280px;display:block}
+.fb-legend{display:flex;gap:16px;justify-content:center;margin-top:10px;font-size:11px;color:var(--secondary)}
+.fb-legend-item{display:flex;align-items:center;gap:5px}
+.fb-legend-dot{width:8px;height:8px;border-radius:50%}
+.fb-kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+@media(max-width:960px){.fb-kpi-row{grid-template-columns:repeat(2,1fr);}}
+.fb-kpi{background:var(--surface);border:1px solid var(--border);border-radius:10px;
+  padding:16px;text-align:center;position:relative;overflow:hidden}
+.fb-kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:2px}
+.fb-kpi.accent::before{background:linear-gradient(90deg,var(--accent),transparent)}
+.fb-kpi.positive::before{background:linear-gradient(90deg,var(--positive),transparent)}
+.fb-kpi.blue::before{background:linear-gradient(90deg,var(--blue),transparent)}
+.fb-kpi.negative::before{background:linear-gradient(90deg,var(--negative),transparent)}
+.fb-kpi-val{font-size:22px;font-weight:700}
+.fb-kpi-label{font-size:10px;color:var(--secondary);text-transform:uppercase;letter-spacing:.5px;margin-top:4px}
+.fb-detail{display:flex;flex-direction:column;gap:12px}
+.fb-detail-card{background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:16px}
+.fb-detail-title{font-size:12px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.fb-detail-title::before{content:'';width:3px;height:12px;background:var(--accent);border-radius:1px}
+.fb-detail-name{font-size:15px;font-weight:600;margin-bottom:2px}
+.fb-detail-meta{font-size:11px;color:var(--secondary);margin-bottom:10px}
+.fb-detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fb-dk{padding:10px;background:rgba(12,12,20,.6);border:1px solid var(--border);border-radius:6px;text-align:center}
+.fb-dk-val{font-size:15px;font-weight:700}
+.fb-dk-label{font-size:9px;color:var(--secondary);text-transform:uppercase;letter-spacing:.4px;margin-top:3px}
+.fb-rec{margin-top:8px;padding:10px;border-radius:6px;font-size:11px}
+.fb-rec.scale{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);color:var(--positive)}
+.fb-rec.hold{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2);color:var(--amber)}
+.fb-rec.pause{background:rgba(248,113,113,.06);border:1px solid rgba(248,113,113,.2);color:var(--negative)}
+.fb-ci-bar{margin-top:12px}
+.fb-ci-label{font-size:10px;color:var(--secondary);margin-bottom:4px}
+.fb-ci-track{height:6px;background:var(--surface2);border-radius:3px;position:relative;overflow:hidden}
+.fb-ci-fill{height:100%;border-radius:3px;transition:width .6s ease}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.fb-particles{position:fixed;top:52px;left:0;right:0;bottom:0;pointer-events:none;z-index:0;overflow:hidden}
+.fb-particle{position:absolute;border-radius:50%;opacity:0;animation:particleFade 4s ease-in-out infinite}
+@keyframes particleFade{0%{opacity:0;transform:translateY(20px)}50%{opacity:.4}100%{opacity:0;transform:translateY(-20px)}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <div style="font-size:15px;font-weight:600">Loading Immersive View</div>
+</div>
+
+<div class="topbar">
+  <a href="/" class="tb-logo">
+    <img class="platform-logo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'><text x='0' y='20' font-family='sans-serif' font-size='16' font-weight='800' fill='%2300AEEF'>Platform</text></svg>" alt="Platform">
+    <div class="tb-sep"></div>
+    <div class="tb-brand">LiftLine</div>
+  </a>
+  <nav class="tb-nav">
+    <a href="/liftline">Dashboard</a>
+    <a href="/story">Story</a>
+    <a href="/presentation">Presentation</a>
+    <a href="/immersive" class="active">Immersive</a>
+    <a href="/static/spec.html">Specification</a>
+  </nav>
+</div>
+
+<canvas id="canvas3d"></canvas>
+
+<div class="hud hud-left" id="hudLeft">
+  <div class="hud-panel">
+    <div class="hud-title">Campaigns</div>
+    <div class="camp-list-3d" id="campList3d"></div>
+  </div>
+</div>
+
+<div class="hud hud-right" id="hudRight">
+  <div class="hud-panel detail-panel" id="detailPanel">
+    <div class="hud-title">Campaign Details</div>
+    <div id="detailContent"><div style="font-size:12px;color:var(--tertiary)">Select a campaign to view details</div></div>
+  </div>
+</div>
+
+<div class="hud hud-bottom" id="hudBottom">
+  <div class="hud-panel hint">Orbit: drag &middot; Zoom: scroll &middot; Click campaign cards to explore</div>
+</div>
+
+<div id="fallback2d">
+  <div class="fb-particles" id="fbParticles"></div>
+  <div class="fb-container">
+    <div class="fb-header">
+      <div class="fb-title">LiftLine Immersive</div>
+      <div class="fb-subtitle">Campaign Causal Impact Analysis</div>
+      <div class="fb-badge">2D Interactive View</div>
+    </div>
+    <div class="fb-kpi-row" id="fbKpiRow"></div>
+    <div style="height:16px"></div>
+    <div class="fb-layout">
+      <div class="fb-sidebar" id="fbCampList"></div>
+      <div class="fb-main">
+        <div class="fb-chart-wrap">
+          <div class="fb-chart-title">Time Series &mdash; Actual vs Counterfactual</div>
+          <canvas class="fb-canvas" id="fbChart"></canvas>
+          <div class="fb-legend">
+            <div class="fb-legend-item"><div class="fb-legend-dot" style="background:var(--accent)"></div>Actual</div>
+            <div class="fb-legend-item"><div class="fb-legend-dot" style="background:var(--blue)"></div>Counterfactual</div>
+            <div class="fb-legend-item"><div class="fb-legend-dot" style="background:rgba(254,80,0,.15)"></div>Lift Area</div>
+          </div>
+        </div>
+      </div>
+      <div class="fb-detail" id="fbDetail"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+var DATA=null,activeIdx=0;
+var scene,camera,renderer,controls,raycaster,mouse;
+var campaignMeshes=[],particleSystem,ribbonMesh,kpiPanels=[];
+var animFrame;
+var use3D=false;
+
+var COLORS={
+  accent:0xFE5000,positive:0x34d399,negative:0xf87171,blue:0x60a5fa,
+  amber:0xfbbf24,purple:0xa78bfa,bg:0x0c0c14,surface:0x141420
+};
+
+function fmt(n,cur){return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'EUR',maximumFractionDigits:0}).format(n)}
+function pctF(n){return(n>=0?'+':'')+n.toFixed(1)+'%'}
+function prob(p){return(p*100).toFixed(0)+'%'}
+
+function detectWebGL(){
+  try{
+    var c=document.createElement('canvas');
+    var gl=c.getContext('webgl')||c.getContext('experimental-webgl');
+    if(!gl)return false;
+    var dbg=gl.getExtension('WEBGL_debug_renderer_info');
+    if(dbg){
+      var r=gl.getParameter(dbg.UNMASKED_RENDERER_WEBGL)||'';
+      if(/swiftshader|llvmpipe|softpipe|software/i.test(r))return false;
+    }
+    return true;
+  }catch(e){return false}
+}
+
+fetch('/static/causal_impact_data.json')
+  .then(function(r){return r.json()})
+  .then(function(d){
+    DATA=d;
+    use3D=detectWebGL();
+    if(use3D){
+      init3D();
+    }else{
+      init2D();
+    }
+    var ld=document.getElementById('loader');ld.classList.add('fade-out');setTimeout(function(){ld.style.display='none'},300);
+  });
+
+function init3D(){
+  document.getElementById('canvas3d').style.display='block';
+  document.getElementById('hudLeft').style.display='';
+  document.getElementById('hudRight').style.display='';
+  document.getElementById('hudBottom').style.display='';
+  initScene();
+  buildCampaignList();
+  selectCampaign3d(0);
+  animate();
+}
+
+function init2D(){
+  document.getElementById('canvas3d').style.display='none';
+  document.getElementById('hudLeft').style.display='none';
+  document.getElementById('hudRight').style.display='none';
+  document.getElementById('hudBottom').style.display='none';
+  document.getElementById('fallback2d').classList.add('active');
+  createFbParticles();
+  buildFbCampaignList();
+  selectFbCampaign(0);
+}
+
+function initScene(){
+  scene=new THREE.Scene();
+  scene.fog=new THREE.FogExp2(0x0c0c14,0.012);
+
+  camera=new THREE.PerspectiveCamera(55,window.innerWidth/(window.innerHeight-52),0.1,500);
+  camera.position.set(0,12,35);
+
+  try{
+    renderer=new THREE.WebGLRenderer({canvas:document.getElementById('canvas3d'),antialias:true,alpha:false});
+  }catch(e){use3D=false;init2D();return}
+  renderer.setSize(window.innerWidth,window.innerHeight-52);
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio,2));
+  renderer.setClearColor(0x0c0c14,1);
+  renderer.toneMapping=THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure=1.2;
+
+  controls=new THREE.OrbitControls(camera,renderer.domElement);
+  controls.enableDamping=true;
+  controls.dampingFactor=0.08;
+  controls.maxDistance=80;
+  controls.minDistance=10;
+  controls.maxPolarAngle=Math.PI*0.75;
+  controls.target.set(0,4,0);
+
+  var ambLight=new THREE.AmbientLight(0x404060,0.5);
+  scene.add(ambLight);
+  var dirLight=new THREE.DirectionalLight(0xffffff,0.8);
+  dirLight.position.set(10,20,15);
+  scene.add(dirLight);
+  var pointLight=new THREE.PointLight(0xFE5000,0.6,60);
+  pointLight.position.set(-5,15,-5);
+  scene.add(pointLight);
+  var pointLight2=new THREE.PointLight(0x60a5fa,0.4,50);
+  pointLight2.position.set(10,8,10);
+  scene.add(pointLight2);
+
+  createGrid();
+  createParticles();
+
+  raycaster=new THREE.Raycaster();
+  mouse=new THREE.Vector2();
+
+  window.addEventListener('resize',onResize);
+  renderer.domElement.addEventListener('click',onClick);
+}
+
+function createGrid(){
+  var gridGeo=new THREE.BufferGeometry();
+  var gridVerts=[];
+  var size=40,div=40;
+  for(var i=-div;i<=div;i++){
+    var t=i/div*size;
+    gridVerts.push(-size,0,t,size,0,t);
+    gridVerts.push(t,0,-size,t,0,size);
+  }
+  gridGeo.setAttribute('position',new THREE.Float32BufferAttribute(gridVerts,3));
+  var gridMat=new THREE.LineBasicMaterial({color:0x1a1a2a,transparent:true,opacity:0.4});
+  scene.add(new THREE.LineSegments(gridGeo,gridMat));
+}
+
+function createParticles(){
+  var count=800;
+  var positions=new Float32Array(count*3);
+  var colors=new Float32Array(count*3);
+  var accentR=254/255,accentG=80/255,accentB=0/255;
+  var blueR=96/255,blueG=165/255,blueB=250/255;
+
+  for(var i=0;i<count;i++){
+    positions[i*3]=(Math.random()-0.5)*80;
+    positions[i*3+1]=Math.random()*30;
+    positions[i*3+2]=(Math.random()-0.5)*80;
+    if(Math.random()>0.5){
+      colors[i*3]=accentR;colors[i*3+1]=accentG;colors[i*3+2]=accentB;
+    }else{
+      colors[i*3]=blueR;colors[i*3+1]=blueG;colors[i*3+2]=blueB;
+    }
+  }
+  var geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.Float32BufferAttribute(positions,3));
+  geo.setAttribute('color',new THREE.Float32BufferAttribute(colors,3));
+  var mat=new THREE.PointsMaterial({size:0.08,vertexColors:true,transparent:true,opacity:0.6,sizeAttenuation:true});
+  particleSystem=new THREE.Points(geo,mat);
+  scene.add(particleSystem);
+}
+
+function clearScene3d(){
+  campaignMeshes.forEach(function(m){scene.remove(m)});
+  campaignMeshes=[];
+  kpiPanels.forEach(function(m){scene.remove(m)});
+  kpiPanels=[];
+  if(ribbonMesh){scene.remove(ribbonMesh);ribbonMesh=null}
+}
+
+function buildTimeSeries3d(camp){
+  if(ribbonMesh){scene.remove(ribbonMesh);ribbonMesh=null}
+
+  var sp={pre:camp.rows.filter(function(r){return r.data_source==='pre_ab'}),
+          post:camp.rows.filter(function(r){return r.data_source==='ab_test'})};
+  var allRows=sp.pre.concat(sp.post);
+
+  var vals=allRows.map(function(r){return r.data_source==='pre_ab'?r.pre_sale_amount:r.sale_amount_total});
+  vals=vals.filter(function(v){return v!=null});
+  if(vals.length<2)return;
+
+  var maxVal=Math.max.apply(null,vals);
+  var minVal=Math.min.apply(null,vals);
+  var range=maxVal-minVal||1;
+  var width=30;
+  var height=12;
+
+  var shape=new THREE.Shape();
+  var points=[];
+  vals.forEach(function(v,i){
+    var x=(i/(vals.length-1))*width-width/2;
+    var y=((v-minVal)/range)*height+0.5;
+    points.push({x:x,y:y});
+  });
+
+  shape.moveTo(points[0].x,0);
+  points.forEach(function(p){shape.lineTo(p.x,p.y)});
+  shape.lineTo(points[points.length-1].x,0);
+  shape.lineTo(points[0].x,0);
+
+  var extrudeSettings={depth:0.3,bevelEnabled:false};
+  var geo=new THREE.ExtrudeGeometry(shape,extrudeSettings);
+
+  var isPositive=camp.causal_impact_summary.pct_lift>=0;
+  var mat=new THREE.MeshPhongMaterial({
+    color:isPositive?COLORS.accent:COLORS.negative,
+    transparent:true,opacity:0.7,emissive:isPositive?0x401000:0x401010,emissiveIntensity:0.3,
+    side:THREE.DoubleSide
+  });
+
+  ribbonMesh=new THREE.Mesh(geo,mat);
+  ribbonMesh.position.set(0,0.1,0);
+  ribbonMesh.rotation.x=-Math.PI*0.05;
+  scene.add(ribbonMesh);
+
+  if(sp.post.length>0){
+    var cfVals=sp.post.map(function(r){return r.counterfactual}).filter(function(v){return v!=null});
+    if(cfVals.length>1){
+      var cfPoints=[];
+      var offset=sp.pre.length;
+      cfVals.forEach(function(v,i){
+        var idx=offset+i;
+        var x=(idx/(vals.length-1))*width-width/2;
+        var y=((v-minVal)/range)*height+0.5;
+        cfPoints.push(new THREE.Vector3(x,y,0.8));
+      });
+      var cfGeo=new THREE.BufferGeometry().setFromPoints(cfPoints);
+      var cfMat=new THREE.LineBasicMaterial({color:COLORS.blue,transparent:true,opacity:0.8});
+      var cfLine=new THREE.Line(cfGeo,cfMat);
+      cfLine.position.copy(ribbonMesh.position);
+      cfLine.rotation.copy(ribbonMesh.rotation);
+      scene.add(cfLine);
+      kpiPanels.push(cfLine);
+    }
+  }
+
+  var splitIdx=sp.pre.length;
+  if(splitIdx>0&&splitIdx<vals.length){
+    var sx=(splitIdx/(vals.length-1))*width-width/2;
+    var lineGeo=new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(sx,0,-0.5),new THREE.Vector3(sx,height+1,-0.5)]);
+    var lineMat=new THREE.LineDashedMaterial({color:0xffffff,transparent:true,opacity:0.3,dashSize:0.3,gapSize:0.2});
+    var splitLine=new THREE.Line(lineGeo,lineMat);
+    splitLine.computeLineDistances();
+    splitLine.position.copy(ribbonMesh.position);
+    splitLine.rotation.copy(ribbonMesh.rotation);
+    scene.add(splitLine);
+    kpiPanels.push(splitLine);
+  }
+}
+
+function buildCampaignCards3d(){
+  campaignMeshes.forEach(function(m){scene.remove(m)});
+  campaignMeshes=[];
+
+  var count=DATA.campaigns.length;
+  var radius=18;
+
+  DATA.campaigns.forEach(function(c,i){
+    var angle=(i/count)*Math.PI*2-Math.PI/2;
+    var x=Math.cos(angle)*radius;
+    var z=Math.sin(angle)*radius;
+
+    var geo=new THREE.BoxGeometry(2.5,1.5,0.15);
+    var isPositive=c.causal_impact_summary.pct_lift>2;
+    var isNegative=c.causal_impact_summary.pct_lift<-2;
+    var color=isPositive?COLORS.positive:(isNegative?COLORS.negative:COLORS.amber);
+    var mat=new THREE.MeshPhongMaterial({
+      color:i===activeIdx?COLORS.accent:color,
+      transparent:true,opacity:i===activeIdx?0.9:0.6,
+      emissive:i===activeIdx?COLORS.accent:color,
+      emissiveIntensity:i===activeIdx?0.4:0.15
+    });
+
+    var mesh=new THREE.Mesh(geo,mat);
+    mesh.position.set(x,8+Math.sin(i*1.2)*1.5,z);
+    mesh.lookAt(0,8,0);
+    mesh.userData={campIdx:i};
+    scene.add(mesh);
+    campaignMeshes.push(mesh);
+
+    var edgeGeo=new THREE.EdgesGeometry(geo);
+    var edgeMat=new THREE.LineBasicMaterial({color:i===activeIdx?COLORS.accent:0x3a3a4a,transparent:true,opacity:0.5});
+    var edges=new THREE.LineSegments(edgeGeo,edgeMat);
+    mesh.add(edges);
+  });
+}
+
+function buildKPIPanels3d(camp){
+  kpiPanels.forEach(function(m){scene.remove(m)});
+  kpiPanels=[];
+
+  var s=camp.causal_impact_summary;
+  var kpis=[
+    {label:'LIFT',val:pctF(s.pct_lift),color:s.pct_lift>=0?COLORS.positive:COLORS.negative,pos:[-18,14,-8]},
+    {label:'CONFIDENCE',val:prob(s.prob_positive_effect),color:COLORS.blue,pos:[18,14,-8]},
+    {label:'DAILY AVG',val:fmt(s.avg_daily_lift,camp.meta.retailer_currency||'EUR'),color:COLORS.accent,pos:[-18,11,-8]},
+    {label:'TOTAL EXTRA',val:fmt(s.total_incremental,camp.meta.retailer_currency||'EUR'),color:COLORS.positive,pos:[18,11,-8]}
+  ];
+
+  kpis.forEach(function(k){
+    var canvas=document.createElement('canvas');
+    canvas.width=256;canvas.height=96;
+    var ctx=canvas.getContext('2d');
+
+    ctx.fillStyle='rgba(20,20,32,0.85)';
+    roundRect(ctx,0,0,256,96,8);ctx.fill();
+    ctx.strokeStyle='rgba(42,42,58,0.6)';ctx.lineWidth=1;
+    roundRect(ctx,0,0,256,96,8);ctx.stroke();
+
+    ctx.fillStyle='#8e8ea0';ctx.font='bold 10px Inter,sans-serif';
+    ctx.fillText(k.label,16,24);
+
+    var hex='#'+k.color.toString(16).padStart(6,'0');
+    ctx.fillStyle=hex;ctx.font='bold 24px Inter,sans-serif';
+    ctx.fillText(k.val,16,60);
+
+    var tex=new THREE.CanvasTexture(canvas);
+    tex.minFilter=THREE.LinearFilter;
+    var mat=new THREE.SpriteMaterial({map:tex,transparent:true,opacity:0.9});
+    var sprite=new THREE.Sprite(mat);
+    sprite.position.set(k.pos[0],k.pos[1],k.pos[2]);
+    sprite.scale.set(5,1.875,1);
+    scene.add(sprite);
+    kpiPanels.push(sprite);
+  });
+
+  var titleCanvas=document.createElement('canvas');
+  titleCanvas.width=512;titleCanvas.height=64;
+  var tCtx=titleCanvas.getContext('2d');
+  tCtx.fillStyle='#f0f0f5';tCtx.font='bold 22px Inter,sans-serif';
+  tCtx.textAlign='center';
+  tCtx.fillText(camp.meta.campaign_name,256,40);
+  var titleTex=new THREE.CanvasTexture(titleCanvas);
+  titleTex.minFilter=THREE.LinearFilter;
+  var titleMat=new THREE.SpriteMaterial({map:titleTex,transparent:true,opacity:0.8});
+  var titleSprite=new THREE.Sprite(titleMat);
+  titleSprite.position.set(0,16,0);
+  titleSprite.scale.set(12,1.5,1);
+  scene.add(titleSprite);
+  kpiPanels.push(titleSprite);
+}
+
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.quadraticCurveTo(x+w,y,x+w,y+r);
+  ctx.lineTo(x+w,y+h-r);ctx.quadraticCurveTo(x+w,y+h,x+w-r,y+h);
+  ctx.lineTo(x+r,y+h);ctx.quadraticCurveTo(x,y+h,x,y+h-r);
+  ctx.lineTo(x,y+r);ctx.quadraticCurveTo(x,y,x+r,y);ctx.closePath();
+}
+
+function buildCampaignList(){
+  var list=document.getElementById('campList3d');list.textContent='';
+  DATA.campaigns.forEach(function(c,i){
+    var s=c.causal_impact_summary;
+    var el=document.createElement('div');el.className='camp-3d'+(i===0?' active':'');
+    var name=document.createElement('div');name.className='camp-3d-name';name.textContent=c.meta.campaign_name;
+    var lift=document.createElement('div');lift.className='camp-3d-lift '+(s.pct_lift>2?'pos':(s.pct_lift<-2?'neg':'neu'));
+    lift.textContent=pctF(s.pct_lift)+' lift';
+    var meta=document.createElement('div');meta.className='camp-3d-meta';meta.textContent=c.meta.retailer+' \u00B7 '+c.meta.category;
+    el.appendChild(name);el.appendChild(lift);el.appendChild(meta);
+    el.onclick=(function(idx){return function(){selectCampaign3d(idx)}})(i);
+    list.appendChild(el);
+  });
+}
+
+function selectCampaign3d(idx){
+  activeIdx=idx;
+  document.querySelectorAll('.camp-3d').forEach(function(el,i){el.classList.toggle('active',i===idx)});
+
+  var camp=DATA.campaigns[idx];
+  clearScene3d();
+  buildTimeSeries3d(camp);
+  buildCampaignCards3d();
+  buildKPIPanels3d(camp);
+  updateDetailPanel(camp);
+}
+
+function updateDetailPanel(camp){
+  var s=camp.causal_impact_summary,cur=camp.meta.retailer_currency||'EUR';
+  var content=document.getElementById('detailContent');
+  content.textContent='';
+
+  var name=document.createElement('div');name.className='detail-name';name.textContent=camp.meta.campaign_name;
+  var meta=document.createElement('div');meta.className='detail-meta';
+  meta.textContent=camp.meta.category+' \u00B7 '+camp.meta.retailer+' \u00B7 '+camp.meta.country;
+  content.appendChild(name);content.appendChild(meta);
+
+  var kpiGrid=document.createElement('div');kpiGrid.className='detail-kpi';
+  var kpis=[
+    {val:fmt(s.total_incremental,cur),cls:s.pct_lift>=0?'pos':'neg',label:'Extra Revenue'},
+    {val:pctF(s.pct_lift),cls:'accent',label:'Lift'},
+    {val:fmt(s.avg_daily_lift,cur),cls:s.pct_lift>=0?'pos':'neg',label:'Daily Avg'},
+    {val:prob(s.prob_positive_effect),cls:'blue',label:'Confidence'}
+  ];
+  kpis.forEach(function(k){
+    var dk=document.createElement('div');dk.className='dk';
+    var v=document.createElement('div');v.className='dk-val '+k.cls;v.textContent=k.val;
+    var l=document.createElement('div');l.className='dk-label';l.textContent=k.label;
+    dk.appendChild(v);dk.appendChild(l);kpiGrid.appendChild(dk);
+  });
+  content.appendChild(kpiGrid);
+
+  var r;
+  if(s.pct_lift>10&&s.prob_positive_effect>.7)r={type:'scale',text:'Increase Budget +'+Math.round(s.pct_lift*.6)+'%'};
+  else if(s.pct_lift>3)r={type:'scale',text:'Moderate Increase +'+Math.round(s.pct_lift*.4)+'%'};
+  else if(s.pct_lift<-2)r={type:'pause',text:'Review Campaign'};
+  else r={type:'hold',text:'Continue Monitoring'};
+
+  var rec=document.createElement('div');rec.className='detail-rec '+r.type;
+  rec.textContent=r.text;content.appendChild(rec);
+}
+
+function onClick(e){
+  var rect=renderer.domElement.getBoundingClientRect();
+  mouse.x=((e.clientX-rect.left)/rect.width)*2-1;
+  mouse.y=-((e.clientY-rect.top)/rect.height)*2+1;
+  raycaster.setFromCamera(mouse,camera);
+  var intersects=raycaster.intersectObjects(campaignMeshes);
+  if(intersects.length>0){
+    var idx=intersects[0].object.userData.campIdx;
+    if(idx!==undefined)selectCampaign3d(idx);
+  }
+}
+
+function onResize(){
+  if(!use3D)return;
+  camera.aspect=window.innerWidth/(window.innerHeight-52);
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight-52);
+}
+
+function animate(){
+  animFrame=requestAnimationFrame(animate);
+  controls.update();
+
+  if(particleSystem){
+    var pos=particleSystem.geometry.attributes.position.array;
+    for(var i=0;i<pos.length;i+=3){
+      pos[i+1]+=Math.sin(Date.now()*0.001+i)*0.002;
+    }
+    particleSystem.geometry.attributes.position.needsUpdate=true;
+    particleSystem.rotation.y+=0.0001;
+  }
+
+  campaignMeshes.forEach(function(m,i){
+    m.position.y=8+Math.sin(Date.now()*0.001+i*1.2)*0.3;
+  });
+
+  renderer.render(scene,camera);
+}
+
+function createFbParticles(){
+  var container=document.getElementById('fbParticles');
+  var colors=['#FE5000','#60a5fa','#34d399','#fbbf24'];
+  for(var i=0;i<30;i++){
+    var dot=document.createElement('div');
+    dot.className='fb-particle';
+    dot.style.width=dot.style.height=Math.random()*4+2+'px';
+    dot.style.left=Math.random()*100+'%';
+    dot.style.top=Math.random()*100+'%';
+    dot.style.background=colors[Math.floor(Math.random()*colors.length)];
+    dot.style.animationDelay=Math.random()*4+'s';
+    dot.style.animationDuration=3+Math.random()*3+'s';
+    container.appendChild(dot);
+  }
+}
+
+function buildFbCampaignList(){
+  var list=document.getElementById('fbCampList');
+  list.textContent='';
+  DATA.campaigns.forEach(function(c,i){
+    var s=c.causal_impact_summary;
+    var el=document.createElement('div');
+    el.className='fb-camp'+(i===0?' active':'');
+    var nm=document.createElement('div');nm.className='fb-camp-name';nm.textContent=c.meta.campaign_name;
+    var lf=document.createElement('div');lf.className='fb-camp-lift';
+    lf.style.color=s.pct_lift>2?'var(--positive)':(s.pct_lift<-2?'var(--negative)':'var(--secondary)');
+    lf.textContent=pctF(s.pct_lift)+' lift';
+    var mt=document.createElement('div');mt.className='fb-camp-meta';
+    mt.textContent=c.meta.retailer+' \u00B7 '+c.meta.category;
+    el.appendChild(nm);el.appendChild(lf);el.appendChild(mt);
+    el.onclick=(function(idx){return function(){selectFbCampaign(idx)}})(i);
+    list.appendChild(el);
+  });
+}
+
+function selectFbCampaign(idx){
+  activeIdx=idx;
+  document.querySelectorAll('.fb-camp').forEach(function(el,i){el.classList.toggle('active',i===idx)});
+  var camp=DATA.campaigns[idx];
+  renderFbKpis(camp);
+  renderFbChart(camp);
+  renderFbDetail(camp);
+}
+
+function renderFbKpis(camp){
+  var s=camp.causal_impact_summary;
+  var cur=camp.meta.retailer_currency||'EUR';
+  var row=document.getElementById('fbKpiRow');
+  row.textContent='';
+  var items=[
+    {val:pctF(s.pct_lift),label:'Lift',cls:s.pct_lift>=0?'positive':'negative',color:s.pct_lift>=0?'var(--positive)':'var(--negative)'},
+    {val:fmt(s.total_incremental,cur),label:'Extra Revenue',cls:'accent',color:'var(--accent)'},
+    {val:fmt(s.avg_daily_lift,cur),label:'Daily Average',cls:s.pct_lift>=0?'positive':'negative',color:s.pct_lift>=0?'var(--positive)':'var(--negative)'},
+    {val:prob(s.prob_positive_effect),label:'Confidence',cls:'blue',color:'var(--blue)'}
+  ];
+  items.forEach(function(k){
+    var card=document.createElement('div');card.className='fb-kpi '+k.cls;
+    var v=document.createElement('div');v.className='fb-kpi-val';v.style.color=k.color;v.textContent=k.val;
+    var l=document.createElement('div');l.className='fb-kpi-label';l.textContent=k.label;
+    card.appendChild(v);card.appendChild(l);row.appendChild(card);
+  });
+}
+
+function renderFbChart(camp){
+  var canvas=document.getElementById('fbChart');
+  var rect=canvas.parentElement.getBoundingClientRect();
+  var dpr=Math.min(window.devicePixelRatio||1,2);
+  var w=rect.width-32;
+  var h=280;
+  canvas.width=w*dpr;canvas.height=h*dpr;
+  canvas.style.width=w+'px';canvas.style.height=h+'px';
+  var ctx=canvas.getContext('2d');
+  ctx.scale(dpr,dpr);
+
+  var sp={pre:camp.rows.filter(function(r){return r.data_source==='pre_ab'}),
+          post:camp.rows.filter(function(r){return r.data_source==='ab_test'})};
+  var allRows=sp.pre.concat(sp.post);
+
+  var actual=allRows.map(function(r){return r.data_source==='pre_ab'?r.pre_sale_amount:r.sale_amount_total});
+  var cf=allRows.map(function(r){return r.counterfactual});
+
+  var vals=actual.filter(function(v){return v!=null});
+  var cfVals=cf.filter(function(v){return v!=null});
+  var allVals=vals.concat(cfVals);
+  if(allVals.length<2)return;
+
+  var maxV=Math.max.apply(null,allVals);
+  var minV=Math.min.apply(null,allVals);
+  var range=maxV-minV||1;
+  var pad={t:20,r:10,b:30,l:60};
+  var cw=w-pad.l-pad.r;
+  var ch=h-pad.t-pad.b;
+  var n=actual.length;
+
+  ctx.fillStyle='#8e8ea0';ctx.font='10px Inter,sans-serif';ctx.textAlign='right';
+  for(var g=0;g<=4;g++){
+    var yv=minV+(range/4)*g;
+    var gy=pad.t+ch-(g/4)*ch;
+    ctx.strokeStyle='rgba(42,42,58,0.4)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(pad.l,gy);ctx.lineTo(w-pad.r,gy);ctx.stroke();
+    ctx.fillText(fmt(yv,camp.meta.retailer_currency||'EUR'),pad.l-6,gy+3);
+  }
+
+  var splitX=null;
+  if(sp.pre.length>0&&sp.pre.length<n){
+    splitX=pad.l+(sp.pre.length/(n-1))*cw;
+    ctx.setLineDash([4,3]);ctx.strokeStyle='rgba(255,255,255,0.2)';ctx.lineWidth=1;
+    ctx.beginPath();ctx.moveTo(splitX,pad.t);ctx.lineTo(splitX,h-pad.b);ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.fillStyle='rgba(255,255,255,0.3)';ctx.font='9px Inter,sans-serif';ctx.textAlign='center';
+    ctx.fillText('A/B Start',splitX,h-pad.b+14);
+    ctx.fillStyle='rgba(255,255,255,0.15)';ctx.font='9px Inter,sans-serif';
+    ctx.fillText('Pre-period',pad.l+(splitX-pad.l)/2,pad.t+12);
+    ctx.fillText('Test period',(splitX+w-pad.r)/2,pad.t+12);
+  }
+
+  function xPos(i){return pad.l+(i/(n-1))*cw}
+  function yPos(v){return pad.t+ch-((v-minV)/range)*ch}
+
+  if(sp.post.length>0){
+    var startI=sp.pre.length;
+    ctx.beginPath();
+    var first=true;
+    for(var i=startI;i<n;i++){
+      if(actual[i]!=null&&cf[i]!=null){
+        if(first){ctx.moveTo(xPos(i),yPos(actual[i]));first=false}
+        else ctx.lineTo(xPos(i),yPos(actual[i]));
+      }
+    }
+    for(var i=n-1;i>=startI;i--){
+      if(actual[i]!=null&&cf[i]!=null){
+        ctx.lineTo(xPos(i),yPos(cf[i]));
+      }
+    }
+    ctx.closePath();
+    ctx.fillStyle='rgba(254,80,0,0.1)';ctx.fill();
+  }
+
+  ctx.beginPath();
+  var started=false;
+  for(var i=0;i<n;i++){
+    if(actual[i]!=null){
+      if(!started){ctx.moveTo(xPos(i),yPos(actual[i]));started=true}
+      else ctx.lineTo(xPos(i),yPos(actual[i]));
+    }
+  }
+  ctx.strokeStyle='#FE5000';ctx.lineWidth=2;ctx.stroke();
+
+  started=false;ctx.beginPath();
+  for(var i=0;i<n;i++){
+    if(cf[i]!=null){
+      if(!started){ctx.moveTo(xPos(i),yPos(cf[i]));started=true}
+      else ctx.lineTo(xPos(i),yPos(cf[i]));
+    }
+  }
+  ctx.strokeStyle='#60a5fa';ctx.lineWidth=2;ctx.setLineDash([5,3]);ctx.stroke();
+  ctx.setLineDash([]);
+
+  var dateLabels=allRows.map(function(r){return r.event_ts});
+  ctx.fillStyle='#5a5a6e';ctx.font='9px Inter,sans-serif';ctx.textAlign='center';
+  var step=Math.max(1,Math.floor(n/6));
+  for(var i=0;i<n;i+=step){
+    if(dateLabels[i]){
+      var parts=dateLabels[i].split('-');
+      ctx.fillText(parts[2]+'/'+parts[1],xPos(i),h-pad.b+14);
+    }
+  }
+}
+
+function renderFbDetail(camp){
+  var s=camp.causal_impact_summary;
+  var cur=camp.meta.retailer_currency||'EUR';
+  var container=document.getElementById('fbDetail');
+  container.textContent='';
+
+  var infoCard=document.createElement('div');infoCard.className='fb-detail-card';
+  var infoTitle=document.createElement('div');infoTitle.className='fb-detail-title';infoTitle.textContent='Campaign Info';
+  var nm=document.createElement('div');nm.className='fb-detail-name';nm.textContent=camp.meta.campaign_name;
+  var mt=document.createElement('div');mt.className='fb-detail-meta';
+  mt.textContent=camp.meta.category+' \u00B7 '+camp.meta.retailer+' \u00B7 '+camp.meta.country;
+  infoCard.appendChild(infoTitle);infoCard.appendChild(nm);infoCard.appendChild(mt);
+
+  var grid=document.createElement('div');grid.className='fb-detail-grid';
+  var dkItems=[
+    {val:fmt(s.total_incremental,cur),cls:s.pct_lift>=0?'pos':'neg',label:'Extra Revenue'},
+    {val:pctF(s.pct_lift),cls:'accent',label:'Lift'},
+    {val:fmt(s.avg_daily_lift,cur),cls:s.pct_lift>=0?'pos':'neg',label:'Daily Avg'},
+    {val:prob(s.prob_positive_effect),cls:'blue',label:'Confidence'}
+  ];
+  dkItems.forEach(function(k){
+    var dk=document.createElement('div');dk.className='fb-dk';
+    var v=document.createElement('div');v.className='fb-dk-val';
+    v.style.color=k.cls==='pos'?'var(--positive)':(k.cls==='neg'?'var(--negative)':(k.cls==='accent'?'var(--accent)':'var(--blue)'));
+    v.textContent=k.val;
+    var l=document.createElement('div');l.className='fb-dk-label';l.textContent=k.label;
+    dk.appendChild(v);dk.appendChild(l);grid.appendChild(dk);
+  });
+  infoCard.appendChild(grid);
+
+  var r;
+  if(s.pct_lift>10&&s.prob_positive_effect>.7)r={type:'scale',text:'Increase Budget +'+Math.round(s.pct_lift*.6)+'%'};
+  else if(s.pct_lift>3)r={type:'scale',text:'Moderate Increase +'+Math.round(s.pct_lift*.4)+'%'};
+  else if(s.pct_lift<-2)r={type:'pause',text:'Review Campaign'};
+  else r={type:'hold',text:'Continue Monitoring'};
+  var rec=document.createElement('div');rec.className='fb-rec '+r.type;
+  rec.textContent=r.text;infoCard.appendChild(rec);
+
+  var confBar=document.createElement('div');confBar.className='fb-ci-bar';
+  var confLabel=document.createElement('div');confLabel.className='fb-ci-label';
+  confLabel.textContent='Confidence: '+prob(s.prob_positive_effect);
+  var confTrack=document.createElement('div');confTrack.className='fb-ci-track';
+  var confFill=document.createElement('div');confFill.className='fb-ci-fill';
+  confFill.style.width=(s.prob_positive_effect*100)+'%';
+  confFill.style.background=s.prob_positive_effect>.8?'var(--positive)':(s.prob_positive_effect>.5?'var(--amber)':'var(--negative)');
+  confTrack.appendChild(confFill);confBar.appendChild(confLabel);confBar.appendChild(confTrack);
+  infoCard.appendChild(confBar);
+
+  container.appendChild(infoCard);
+
+  var metaCard=document.createElement('div');metaCard.className='fb-detail-card';
+  var metaTitle=document.createElement('div');metaTitle.className='fb-detail-title';metaTitle.textContent='Test Parameters';
+  metaCard.appendChild(metaTitle);
+  var params=[
+    {label:'A/B Start',value:camp.meta.ab_start_date},
+    {label:'Pre Days',value:camp.meta.pre_days},
+    {label:'Post Days',value:camp.meta.post_days},
+    {label:'True Lift',value:pctF(camp.meta.true_lift_pct*100)},
+    {label:'Unexposed Rate',value:prob(camp.meta.unexposed_rate)},
+    {label:'Test Share',value:prob(camp.meta.test_share)}
+  ];
+  params.forEach(function(p){
+    var row=document.createElement('div');
+    row.style.cssText='display:flex;justify-content:space-between;padding:4px 0;font-size:11px;border-bottom:1px solid var(--border)';
+    var lb=document.createElement('span');lb.style.color='var(--secondary)';lb.textContent=p.label;
+    var vl=document.createElement('span');vl.style.fontWeight='600';vl.textContent=p.value;
+    row.appendChild(lb);row.appendChild(vl);metaCard.appendChild(row);
+  });
+  container.appendChild(metaCard);
+}
+
+window.addEventListener('resize',function(){
+  if(!use3D){
+    var camp=DATA&&DATA.campaigns[activeIdx];
+    if(camp)renderFbChart(camp);
+  }
+});
+</script>
+</body>
+</html>

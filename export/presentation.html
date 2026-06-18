@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LiftLine Presentation | Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+:root{
+  --bg:#0c0c14;--surface:#141420;--surface2:#1a1a2a;--border:#2a2a3a;
+  --text:#f0f0f5;--secondary:#8e8ea0;--tertiary:#5a5a6e;
+  --accent:#FE5000;--accent-dim:rgba(254,80,0,.08);--accent-border:rgba(254,80,0,.2);
+  --positive:#34d399;--positive-dim:rgba(52,211,153,.08);
+  --negative:#f87171;--negative-dim:rgba(248,113,113,.08);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,.08);
+  --amber:#fbbf24;--purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);overflow:hidden;height:100vh}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:16px;
+  padding:0 32px;height:52px;background:rgba(12,12,20,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.tb-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.platform-logo{height:18px;width:auto;opacity:.9}
+.tb-sep{width:1px;height:20px;background:var(--border)}
+.tb-brand{font-size:15px;font-weight:600;letter-spacing:-.2px;color:var(--text)}
+.tb-nav{display:flex;gap:2px;margin-left:24px}
+.tb-nav a{font-size:13px;color:var(--secondary);text-decoration:none;padding:6px 14px;border-radius:6px;transition:all .15s}
+.tb-nav a:hover{color:var(--text);background:var(--surface2)}
+.tb-nav a.active{color:var(--accent);background:var(--accent-dim)}
+
+.pres-viewport{position:fixed;top:52px;left:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;
+  perspective:1200px}
+
+.slide-container{width:min(1120px,90vw);aspect-ratio:16/9;position:relative}
+
+.slide{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 80px;opacity:0;transform:translateX(60px);transition:opacity .5s ease,transform .5s ease;pointer-events:none;
+  background:var(--surface);border:1px solid var(--border);border-radius:12px;overflow:hidden}
+.slide.active{opacity:1;transform:translateX(0);pointer-events:auto}
+.slide.exit-left{opacity:0;transform:translateX(-60px)}
+
+.slide-tag{font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}
+.slide-title{font-size:36px;font-weight:700;letter-spacing:-1px;text-align:center;margin-bottom:12px;line-height:1.2}
+@media(max-width:860px){.slide-title{font-size:24px}}
+.slide-subtitle{font-size:15px;color:var(--secondary);text-align:center;max-width:600px;line-height:1.7;margin-bottom:24px}
+.slide-title span{color:var(--accent)}
+
+.slide-kpi-row{display:flex;gap:32px;margin-top:16px;flex-wrap:wrap;justify-content:center}
+.slide-kpi{text-align:center;min-width:140px}
+.slide-kpi-val{font-size:48px;font-weight:700;letter-spacing:-1.5px;line-height:1}
+@media(max-width:860px){.slide-kpi-val{font-size:32px}}
+.slide-kpi-val.pos{color:var(--positive)}
+.slide-kpi-val.neg{color:var(--negative)}
+.slide-kpi-val.accent{color:var(--accent)}
+.slide-kpi-val.blue{color:var(--blue)}
+.slide-kpi-label{font-size:11px;color:var(--secondary);text-transform:uppercase;letter-spacing:.6px;margin-top:8px}
+
+.slide-chart-wrap{width:100%;max-width:800px;margin:0 auto}
+.slide-chart-title{font-size:14px;font-weight:600;margin-bottom:4px;text-align:center}
+.slide-chart-desc{font-size:11px;color:var(--secondary);text-align:center;margin-bottom:16px}
+
+.slide-comparison{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px;width:100%;max-width:900px}
+.comp-card{background:var(--bg);border:1px solid var(--border);border-radius:8px;padding:20px;text-align:center}
+.comp-name{font-size:12px;font-weight:600;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.comp-lift{font-size:28px;font-weight:700;letter-spacing:-.5px}
+.comp-lift.pos{color:var(--positive)}
+.comp-lift.neg{color:var(--negative)}
+.comp-lift.neu{color:var(--secondary)}
+.comp-meta{font-size:10px;color:var(--tertiary);margin-top:4px}
+
+.slide-rec{padding:32px;text-align:center;max-width:600px}
+.slide-rec-action{font-size:28px;font-weight:700;margin-bottom:12px}
+.slide-rec-action.scale{color:var(--positive)}
+.slide-rec-action.hold{color:var(--amber)}
+.slide-rec-action.pause{color:var(--negative)}
+.slide-rec-detail{font-size:14px;color:var(--secondary);line-height:1.7;margin-bottom:16px}
+.slide-rec-conf{font-size:12px;color:var(--tertiary)}
+.conf-bar{height:4px;background:var(--border);border-radius:2px;margin-top:8px;max-width:200px;margin-left:auto;margin-right:auto;overflow:hidden}
+.conf-fill{height:100%;border-radius:2px;background:var(--positive);transition:width 1s ease}
+.conf-fill.amber{background:var(--amber)}
+
+.controls{position:fixed;bottom:0;left:0;right:0;height:56px;display:flex;align-items:center;justify-content:space-between;
+  padding:0 32px;background:rgba(12,12,20,.95);backdrop-filter:blur(12px);border-top:1px solid var(--border);z-index:100}
+.progress-wrap{flex:1;margin:0 24px;display:flex;align-items:center;gap:12px}
+.progress-bar{flex:1;height:3px;background:var(--border);border-radius:2px;overflow:hidden;cursor:pointer}
+.progress-fill{height:100%;background:var(--accent);transition:width .3s ease}
+.slide-counter{font-size:12px;color:var(--secondary);font-weight:500;min-width:60px;text-align:center}
+.ctrl-btn{background:transparent;border:1px solid var(--border);border-radius:6px;padding:8px 16px;color:var(--text);
+  font-family:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:6px}
+.ctrl-btn:hover{border-color:var(--accent);color:var(--accent)}
+.ctrl-btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.ctrl-btn.primary:hover{opacity:.9}
+.ctrl-btn:disabled{opacity:.3;cursor:not-allowed}
+.auto-indicator{width:6px;height:6px;border-radius:50%;background:var(--positive);animation:pulse 1.5s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+.camp-select{background:var(--surface);border:1px solid var(--border);border-radius:6px;color:var(--text);
+  font-family:inherit;font-size:12px;padding:6px 12px;cursor:pointer}
+.camp-select option{background:var(--surface)}
+
+#loader{position:fixed;inset:0;z-index:999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
+#loader.fade-out{opacity:0;pointer-events:none}
+.spinner{width:32px;height:32px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <div style="font-size:15px;font-weight:600">Loading Presentation</div>
+</div>
+
+<div class="topbar">
+  <a href="/" class="tb-logo">
+    <img class="platform-logo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'><text x='0' y='20' font-family='sans-serif' font-size='16' font-weight='800' fill='%2300AEEF'>Platform</text></svg>" alt="Platform">
+    <div class="tb-sep"></div>
+    <div class="tb-brand">LiftLine</div>
+  </a>
+  <nav class="tb-nav">
+    <a href="/liftline">Dashboard</a>
+    <a href="/story">Story</a>
+    <a href="/presentation" class="active">Presentation</a>
+    <a href="/immersive">Immersive</a>
+    <a href="/static/spec.html">Specification</a>
+  </nav>
+</div>
+
+<div class="pres-viewport">
+  <div class="slide-container" id="slideContainer"></div>
+</div>
+
+<div class="controls">
+  <select class="camp-select" id="campSelect"></select>
+  <button class="ctrl-btn" id="btnPrev" disabled>&larr; Prev</button>
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"><div class="progress-fill" id="progressFill"></div></div>
+    <div class="slide-counter" id="slideCounter">1 / 6</div>
+  </div>
+  <button class="ctrl-btn" id="btnNext">Next &rarr;</button>
+  <button class="ctrl-btn" id="btnAuto">Auto <div class="auto-indicator" id="autoIndicator" style="display:none"></div></button>
+</div>
+
+<script>
+var DATA=null,activeIdx=0,currentSlide=0,totalSlides=6,charts={},autoTimer=null,autoPlaying=false;
+var C={accent:'#FE5000',green:'#34d399',red:'#f87171',blue:'#60a5fa',amber:'#fbbf24',purple:'#a78bfa',grid:'rgba(42,42,58,.4)'};
+var tick={color:'#8e8ea0',font:{size:10}};
+
+function fmt(n,cur){return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'EUR',maximumFractionDigits:0}).format(n)}
+function pctF(n){return(n>=0?'+':'')+n.toFixed(1)+'%'}
+function prob(p){return(p*100).toFixed(0)+'%'}
+function cTick(camp){return function(v){return new Intl.NumberFormat('en-GB',{style:'currency',currency:camp.meta.retailer_currency||'EUR',notation:'compact',maximumFractionDigits:1}).format(v)}}
+function kill(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+function split(camp){return{pre:camp.rows.filter(function(r){return r.data_source==='pre_ab'}),post:camp.rows.filter(function(r){return r.data_source==='ab_test'})}}
+
+fetch('/static/causal_impact_data.json')
+  .then(function(r){return r.json()})
+  .then(function(d){
+    DATA=d;
+    buildCampSelect();
+    buildSlides();
+    goToSlide(0);
+    var ld=document.getElementById('loader');ld.classList.add('fade-out');setTimeout(function(){ld.style.display='none'},300);
+  });
+
+function buildCampSelect(){
+  var sel=document.getElementById('campSelect');sel.textContent='';
+  DATA.campaigns.forEach(function(c,i){
+    var o=document.createElement('option');o.value=i;o.textContent=c.meta.campaign_name;sel.appendChild(o);
+  });
+  sel.onchange=function(){activeIdx=parseInt(this.value);buildSlides();goToSlide(currentSlide)};
+}
+
+function buildSlides(){
+  var container=document.getElementById('slideContainer');container.textContent='';
+  Object.keys(charts).forEach(function(k){kill(k)});
+  var camp=DATA.campaigns[activeIdx];
+  var s=camp.causal_impact_summary;
+  var cur=camp.meta.retailer_currency||'EUR';
+
+  var slide0=createSlide(0);
+  slide0.innerHTML='<div class="slide-tag">LiftLine Causal Impact</div>'+
+    '<div class="slide-title">'+escHtml(camp.meta.campaign_name)+'</div>'+
+    '<div class="slide-subtitle">'+escHtml(camp.meta.category)+' &middot; '+escHtml(camp.meta.retailer)+' &middot; '+escHtml(camp.meta.country)+'<br>'+camp.meta.pre_days+'-day baseline &middot; '+camp.meta.post_days+'-day test period</div>'+
+    '<div class="slide-kpi-row">'+
+      '<div class="slide-kpi"><div class="slide-kpi-val '+(s.pct_lift>=0?'pos':'neg')+'">'+pctF(s.pct_lift)+'</div><div class="slide-kpi-label">Revenue Lift</div></div>'+
+      '<div class="slide-kpi"><div class="slide-kpi-val accent">'+fmt(s.total_incremental,cur)+'</div><div class="slide-kpi-label">Extra Revenue</div></div>'+
+      '<div class="slide-kpi"><div class="slide-kpi-val blue">'+prob(s.prob_positive_effect)+'</div><div class="slide-kpi-label">Confidence</div></div>'+
+    '</div>';
+  container.appendChild(slide0);
+
+  var slide1=createSlide(1);
+  slide1.innerHTML='<div class="slide-tag">Time Series</div>'+
+    '<div class="slide-chart-wrap"><div class="slide-chart-title">Revenue: Actual vs. Counterfactual</div>'+
+    '<div class="slide-chart-desc">The gap between actual revenue and the predicted baseline</div>'+
+    '<canvas id="presChartTS" height="300"></canvas></div>';
+  container.appendChild(slide1);
+
+  var slide2=createSlide(2);
+  slide2.innerHTML='<div class="slide-tag">Daily Effect</div>'+
+    '<div class="slide-chart-wrap"><div class="slide-chart-title">Daily Pointwise Effect</div>'+
+    '<div class="slide-chart-desc">Incremental revenue contribution per day</div>'+
+    '<canvas id="presChartPW" height="300"></canvas></div>';
+  container.appendChild(slide2);
+
+  var slide3=createSlide(3);
+  slide3.innerHTML='<div class="slide-tag">Cumulative Impact</div>'+
+    '<div class="slide-chart-wrap"><div class="slide-chart-title">Cumulative Extra Revenue</div>'+
+    '<div class="slide-chart-desc">Running total of incremental revenue over the campaign period</div>'+
+    '<canvas id="presChartCUM" height="300"></canvas></div>';
+  container.appendChild(slide3);
+
+  var slide4=createSlide(4);
+  slide4.innerHTML='<div class="slide-tag">Cross-Campaign</div>'+
+    '<div class="slide-title" style="font-size:24px;margin-bottom:24px">Campaign Lift Comparison</div>'+
+    '<div class="slide-comparison" id="presComparison"></div>';
+  container.appendChild(slide4);
+
+  var rec=recFor(camp);
+  var slide5=createSlide(5);
+  slide5.innerHTML='<div class="slide-tag">Recommendation</div>'+
+    '<div class="slide-rec">'+
+      '<div class="slide-rec-action '+rec.type+'">'+escHtml(rec.label)+'</div>'+
+      '<div class="slide-rec-detail">'+escHtml(rec.detail)+'</div>'+
+      '<div class="slide-rec-conf">Confidence: '+Math.round(rec.conf*100)+'%'+
+        '<div class="conf-bar"><div class="conf-fill'+(rec.type==='hold'?' amber':'')+'" style="width:'+Math.round(rec.conf*100)+'%"></div></div>'+
+      '</div>'+
+    '</div>';
+  container.appendChild(slide5);
+
+  buildComparison();
+}
+
+function createSlide(idx){
+  var d=document.createElement('div');d.className='slide';d.dataset.idx=idx;return d;
+}
+
+function escHtml(s){var d=document.createElement('div');d.textContent=s;return d.innerHTML}
+
+function recFor(camp){
+  var s=camp.causal_impact_summary,cur=camp.meta.retailer_currency||'EUR';
+  if(s.pct_lift>10&&s.prob_positive_effect>.7)return{type:'scale',label:'Increase Budget +'+Math.round(s.pct_lift*.6)+'%',
+    detail:'Strong results: '+pctF(s.pct_lift)+' lift with '+prob(s.prob_positive_effect)+' confidence. Incremental revenue: '+fmt(s.total_incremental,cur)+'.',conf:s.prob_positive_effect};
+  if(s.pct_lift>3)return{type:'scale',label:'Moderate Increase +'+Math.round(s.pct_lift*.4)+'%',
+    detail:'Positive results. Increase budget cautiously while monitoring confidence.',conf:s.prob_positive_effect};
+  if(s.pct_lift<-2)return{type:'pause',label:'Review Campaign',
+    detail:'Negative measured lift ('+pctF(s.pct_lift)+'). Investigate stock issues, competitor activity, or ad fatigue.',conf:1-s.prob_positive_effect};
+  return{type:'hold',label:'Continue Monitoring',
+    detail:'Results inconclusive ('+pctF(s.pct_lift)+'). More data needed for a confident recommendation.',conf:.5};
+}
+
+function buildComparison(){
+  var wrap=document.getElementById('presComparison');if(!wrap)return;wrap.textContent='';
+  var sorted=DATA.campaigns.slice().sort(function(a,b){return b.causal_impact_summary.pct_lift-a.causal_impact_summary.pct_lift});
+  sorted.slice(0,6).forEach(function(c){
+    var s=c.causal_impact_summary;
+    var cls=s.pct_lift>2?'pos':(s.pct_lift<-2?'neg':'neu');
+    var card=document.createElement('div');card.className='comp-card';
+    card.innerHTML='<div class="comp-name">'+escHtml(c.meta.campaign_name)+'</div>'+
+      '<div class="comp-lift '+cls+'">'+pctF(s.pct_lift)+'</div>'+
+      '<div class="comp-meta">'+escHtml(c.meta.retailer)+' &middot; '+prob(s.prob_positive_effect)+' conf.</div>';
+    wrap.appendChild(card);
+  });
+}
+
+function goToSlide(idx){
+  if(idx<0||idx>=totalSlides)return;
+  var slides=document.querySelectorAll('.slide');
+  slides.forEach(function(s,i){
+    s.classList.remove('active','exit-left');
+    if(i<idx)s.classList.add('exit-left');
+  });
+  slides[idx].classList.add('active');
+  currentSlide=idx;
+  updateControls();
+  renderSlideCharts(idx);
+}
+
+function updateControls(){
+  document.getElementById('btnPrev').disabled=currentSlide===0;
+  document.getElementById('slideCounter').textContent=(currentSlide+1)+' / '+totalSlides;
+  document.getElementById('progressFill').style.width=((currentSlide+1)/totalSlides*100)+'%';
+}
+
+function renderSlideCharts(idx){
+  var camp=DATA.campaigns[activeIdx];
+  if(idx===1)renderPresTS(camp);
+  else if(idx===2)renderPresPW(camp);
+  else if(idx===3)renderPresCUM(camp);
+}
+
+function renderPresTS(camp){
+  kill('presTS');var sp=split(camp);
+  var labels=sp.pre.map(function(r){return r.event_ts}).concat(sp.post.map(function(r){return r.event_ts}));
+  var actual=sp.pre.map(function(r){return r.pre_sale_amount}).concat(sp.post.map(function(r){return r.sale_amount_total}));
+  var cf=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.counterfactual}));
+  var ciU=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.ci_upper}));
+  var ciL=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.ci_lower}));
+  var si=sp.pre.length;
+  var canvas=document.getElementById('presChartTS');if(!canvas)return;
+  charts['presTS']=new Chart(canvas.getContext('2d'),{
+    type:'line',data:{labels:labels,datasets:[
+      {label:'CI Upper',data:ciU,borderColor:'transparent',backgroundColor:'rgba(96,165,250,.08)',fill:'+1',pointRadius:0,tension:.3,order:4},
+      {label:'CI Lower',data:ciL,borderColor:'transparent',fill:false,pointRadius:0,tension:.3,order:5},
+      {label:'Counterfactual',data:cf,borderColor:C.blue,borderDash:[6,4],borderWidth:1.5,backgroundColor:'transparent',pointRadius:0,tension:.3,order:2},
+      {label:'Actual',data:actual,borderColor:C.accent,borderWidth:2,backgroundColor:'transparent',pointRadius:0,tension:.2,order:1}
+    ]},options:{responsive:true,animation:{duration:800},interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},annotation:{annotations:{split:{type:'line',xMin:si-.5,xMax:si-.5,borderColor:'rgba(255,255,255,.25)',borderWidth:1,borderDash:[4,3]}}}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:10,maxRotation:0}),grid:{display:false}},
+        y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderPresPW(camp){
+  kill('presPW');var sp=split(camp),vals=sp.post.map(function(r){return r.pointwise_effect});
+  var canvas=document.getElementById('presChartPW');if(!canvas)return;
+  charts['presPW']=new Chart(canvas.getContext('2d'),{
+    type:'bar',data:{labels:sp.post.map(function(r){return r.event_ts}),datasets:[{data:vals,
+      backgroundColor:vals.map(function(v){return v>=0?'rgba(52,211,153,.6)':'rgba(248,113,113,.6)'}),borderRadius:2}]},
+    options:{responsive:true,animation:{duration:800},plugins:{legend:{display:false}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:8}),grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderPresCUM(camp){
+  kill('presCUM');var sp=split(camp),cum=sp.post.map(function(r){return r.cumulative_effect});
+  var canvas=document.getElementById('presChartCUM');if(!canvas)return;
+  charts['presCUM']=new Chart(canvas.getContext('2d'),{
+    type:'line',data:{labels:sp.post.map(function(r){return r.event_ts}),datasets:[{data:cum,borderColor:C.green,borderWidth:2,
+      backgroundColor:'rgba(52,211,153,.04)',fill:'origin',pointRadius:0,tension:.3}]},
+    options:{responsive:true,animation:{duration:800},plugins:{legend:{display:false}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:8}),grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+document.getElementById('btnPrev').onclick=function(){goToSlide(currentSlide-1)};
+document.getElementById('btnNext').onclick=function(){goToSlide(currentSlide+1)};
+document.getElementById('btnAuto').onclick=function(){
+  if(autoPlaying){stopAuto()}else{startAuto()}
+};
+
+document.getElementById('progressBar').onclick=function(e){
+  var rect=this.getBoundingClientRect();
+  var pct=Math.max(0,Math.min(1,(e.clientX-rect.left)/rect.width));
+  goToSlide(Math.floor(pct*totalSlides));
+};
+
+function startAuto(){
+  autoPlaying=true;
+  document.getElementById('autoIndicator').style.display='block';
+  document.getElementById('btnAuto').textContent='';
+  document.getElementById('btnAuto').appendChild(document.createTextNode('Stop '));
+  document.getElementById('btnAuto').appendChild(document.getElementById('autoIndicator'));
+  autoTimer=setInterval(function(){
+    if(currentSlide<totalSlides-1)goToSlide(currentSlide+1);
+    else stopAuto();
+  },5000);
+}
+
+function stopAuto(){
+  autoPlaying=false;clearInterval(autoTimer);
+  document.getElementById('autoIndicator').style.display='none';
+  document.getElementById('btnAuto').textContent='Auto';
+  document.getElementById('btnAuto').appendChild(document.getElementById('autoIndicator'));
+}
+
+document.addEventListener('keydown',function(e){
+  if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();goToSlide(currentSlide+1)}
+  else if(e.key==='ArrowLeft'){e.preventDefault();goToSlide(currentSlide-1)}
+  else if(e.key==='Escape'&&autoPlaying)stopAuto();
+});
+</script>
+</body>
+</html>

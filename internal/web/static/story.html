@@ -1,0 +1,480 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LiftLine Story | Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+:root{
+  --bg:#0c0c14;--surface:#141420;--surface2:#1a1a2a;--border:#2a2a3a;
+  --text:#f0f0f5;--secondary:#8e8ea0;--tertiary:#5a5a6e;
+  --accent:#FE5000;--accent-dim:rgba(254,80,0,.08);--accent-border:rgba(254,80,0,.2);
+  --positive:#34d399;--positive-dim:rgba(52,211,153,.08);
+  --negative:#f87171;--negative-dim:rgba(248,113,113,.08);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,.08);
+  --amber:#fbbf24;--purple:#a78bfa;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;color:var(--text);background:var(--bg);line-height:1.7}
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+
+.topbar{position:fixed;top:0;left:0;right:0;z-index:100;display:flex;align-items:center;gap:16px;
+  padding:0 32px;height:52px;background:rgba(12,12,20,.95);backdrop-filter:blur(12px);border-bottom:1px solid var(--border)}
+.tb-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.platform-logo{height:18px;width:auto;opacity:.9}
+.tb-sep{width:1px;height:20px;background:var(--border)}
+.tb-brand{font-size:15px;font-weight:600;letter-spacing:-.2px;color:var(--text)}
+.tb-nav{display:flex;gap:2px;margin-left:24px}
+.tb-nav a{font-size:13px;color:var(--secondary);text-decoration:none;padding:6px 14px;border-radius:6px;transition:all .15s}
+.tb-nav a:hover{color:var(--text);background:var(--surface2)}
+.tb-nav a.active{color:var(--accent);background:var(--accent-dim)}
+
+.story-progress{position:fixed;top:52px;left:0;right:0;height:3px;z-index:99;background:var(--border)}
+.story-progress-fill{height:100%;width:0;background:var(--accent);transition:width .1s linear}
+
+.hero-section{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;
+  padding:80px 32px 60px;position:relative;overflow:hidden}
+.hero-section::before{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse at 50% 30%,rgba(254,80,0,.06) 0%,transparent 70%)}
+.hero-inner{max-width:700px;position:relative;z-index:1}
+.hero-tag{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:16px}
+.hero-title{font-size:48px;font-weight:700;letter-spacing:-1px;line-height:1.15;margin-bottom:20px}
+.hero-title span{color:var(--accent)}
+.hero-sub{font-size:16px;color:var(--secondary);max-width:500px;margin:0 auto 32px;line-height:1.8}
+.hero-scroll{font-size:12px;color:var(--tertiary);display:flex;flex-direction:column;align-items:center;gap:8px}
+.hero-scroll-arrow{width:20px;height:20px;border-right:2px solid var(--tertiary);border-bottom:2px solid var(--tertiary);
+  transform:rotate(45deg);animation:scrollBounce 2s ease-in-out infinite}
+@keyframes scrollBounce{0%,100%{transform:translateY(0) rotate(45deg)}50%{transform:translateY(8px) rotate(45deg)}}
+
+.story-section{min-height:100vh;padding:120px 32px 80px;opacity:0;transform:translateY(40px);
+  transition:opacity .7s ease,transform .7s ease}
+.story-section.visible{opacity:1;transform:translateY(0)}
+.story-container{max-width:1100px;margin:0 auto}
+.story-label{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:2px;margin-bottom:12px}
+.story-heading{font-size:32px;font-weight:700;letter-spacing:-.5px;margin-bottom:12px;line-height:1.3}
+.story-text{font-size:15px;color:var(--secondary);max-width:600px;line-height:1.8;margin-bottom:32px}
+
+.sticky-chart-wrap{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start}
+@media(max-width:860px){.sticky-chart-wrap{grid-template-columns:1fr}}
+.sticky-chart{position:sticky;top:80px}
+.chart-box{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;margin-bottom:16px}
+.chart-box-title{font-size:13px;font-weight:600;margin-bottom:4px}
+.chart-box-desc{font-size:11px;color:var(--secondary);margin-bottom:16px}
+.narrative-blocks{padding-top:20px}
+.narrative-block{margin-bottom:80px;padding:24px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;border-left:3px solid var(--accent);opacity:0;transform:translateY(20px);
+  transition:opacity .5s ease,transform .5s ease}
+.narrative-block.visible{opacity:1;transform:translateY(0)}
+.narrative-block h3{font-size:15px;font-weight:600;margin-bottom:8px}
+.narrative-block p{font-size:13px;color:var(--secondary);line-height:1.7}
+.narrative-block .stat{font-size:28px;font-weight:700;color:var(--accent);margin:12px 0 4px}
+.narrative-block .stat.pos{color:var(--positive)}
+.narrative-block .stat.neg{color:var(--negative)}
+
+.kpi-story-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px}
+@media(max-width:680px){.kpi-story-grid{grid-template-columns:repeat(2,1fr)}}
+.kpi-story{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:24px;text-align:center;
+  opacity:0;transform:scale(.95);transition:opacity .5s ease,transform .5s ease}
+.kpi-story.visible{opacity:1;transform:scale(1)}
+.kpi-story-val{font-size:32px;font-weight:700;letter-spacing:-1px}
+.kpi-story-val.pos{color:var(--positive)}
+.kpi-story-val.neg{color:var(--negative)}
+.kpi-story-val.accent{color:var(--accent)}
+.kpi-story-val.blue{color:var(--blue)}
+.kpi-story-label{font-size:11px;color:var(--secondary);text-transform:uppercase;letter-spacing:.5px;margin-top:6px}
+
+.campaign-selector{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:32px}
+.camp-pill{padding:8px 18px;background:var(--surface);border:1px solid var(--border);border-radius:20px;
+  font-size:12px;font-weight:500;color:var(--secondary);cursor:pointer;transition:all .2s}
+.camp-pill:hover{border-color:var(--accent);color:var(--text)}
+.camp-pill.active{background:var(--accent);border-color:var(--accent);color:#fff}
+
+.ext-story-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:24px}
+@media(max-width:680px){.ext-story-grid{grid-template-columns:1fr}}
+.ext-story-card{background:var(--surface);border:1px solid var(--border);border-radius:8px;padding:20px;
+  opacity:0;transform:translateY(20px);transition:opacity .5s ease,transform .5s ease}
+.ext-story-card.visible{opacity:1;transform:translateY(0)}
+.ext-story-title{font-size:11px;font-weight:600;color:var(--secondary);text-transform:uppercase;letter-spacing:.6px;margin-bottom:12px}
+.ext-story-src{font-size:10px;color:var(--tertiary);margin-top:8px}
+
+.rec-story{max-width:600px;margin:0 auto;padding:32px;background:var(--surface);border:1px solid var(--border);
+  border-radius:8px;text-align:center;opacity:0;transform:scale(.95);transition:opacity .6s ease,transform .6s ease}
+.rec-story.visible{opacity:1;transform:scale(1)}
+.rec-story-action{font-size:24px;font-weight:700;margin-bottom:8px}
+.rec-story-action.scale{color:var(--positive)}
+.rec-story-action.hold{color:var(--amber)}
+.rec-story-action.pause{color:var(--negative)}
+.rec-story-detail{font-size:14px;color:var(--secondary);line-height:1.7;margin-bottom:16px}
+.rec-story-conf{font-size:12px;color:var(--tertiary)}
+.conf-bar{height:4px;background:var(--border);border-radius:2px;margin-top:8px;max-width:200px;margin-left:auto;margin-right:auto;overflow:hidden}
+.conf-fill{height:100%;border-radius:2px;background:var(--positive);transition:width 1s ease}
+.conf-fill.amber{background:var(--amber)}
+
+.story-footer{padding:60px 32px;text-align:center;border-top:1px solid var(--border)}
+.story-footer-text{font-size:13px;color:var(--tertiary);margin-bottom:16px}
+.story-footer a{color:var(--accent);text-decoration:none;font-weight:500}
+.story-footer a:hover{text-decoration:underline}
+
+#loader{position:fixed;inset:0;z-index:999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;transition:opacity .3s}
+#loader.fade-out{opacity:0;pointer-events:none}
+.spinner{width:32px;height:32px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <div style="font-size:15px;font-weight:600">Loading Story</div>
+</div>
+
+<div class="topbar">
+  <a href="/" class="tb-logo">
+    <img class="platform-logo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'><text x='0' y='20' font-family='sans-serif' font-size='16' font-weight='800' fill='%2300AEEF'>Platform</text></svg>" alt="Platform">
+    <div class="tb-sep"></div>
+    <div class="tb-brand">LiftLine</div>
+  </a>
+  <nav class="tb-nav">
+    <a href="/liftline">Dashboard</a>
+    <a href="/story" class="active">Story</a>
+    <a href="/presentation">Presentation</a>
+    <a href="/immersive">Immersive</a>
+    <a href="/static/spec.html">Specification</a>
+  </nav>
+</div>
+
+<div class="story-progress"><div class="story-progress-fill" id="progressFill"></div></div>
+
+<section class="hero-section">
+  <div class="hero-inner">
+    <div class="hero-tag">LiftLine Causal Impact Analysis</div>
+    <h1 class="hero-title">Measuring What <span>Truly</span> Drives Revenue</h1>
+    <p class="hero-sub">A guided exploration of incremental lift measurement using Bayesian causal inference across retail media campaigns.</p>
+    <div class="hero-scroll">
+      <span>Scroll to explore</span>
+      <div class="hero-scroll-arrow"></div>
+    </div>
+  </div>
+</section>
+
+<section class="story-section" id="sec-context">
+  <div class="story-container">
+    <div class="story-label">Chapter 1</div>
+    <h2 class="story-heading">The Challenge: Separating Signal from Noise</h2>
+    <p class="story-text">In retail media, revenue goes up and down for dozens of reasons: seasonality, weather, consumer sentiment, competitor activity. The question is not whether sales happened, but whether the campaign <em>caused</em> those sales to happen. LiftLine answers this with Bayesian causal impact analysis.</p>
+    <div class="campaign-selector" id="campSelector"></div>
+    <div class="kpi-story-grid" id="kpiGrid"></div>
+  </div>
+</section>
+
+<section class="story-section" id="sec-method">
+  <div class="story-container">
+    <div class="story-label">Chapter 2</div>
+    <h2 class="story-heading">Methodology: The Counterfactual</h2>
+    <p class="story-text">We build a Bayesian structural time-series model on pre-campaign data, learning the relationship between revenue and external signals. After the campaign starts, the model predicts what revenue <em>would have been</em> without the campaign. The gap between actual and predicted is the true incremental lift.</p>
+    <div class="sticky-chart-wrap">
+      <div class="sticky-chart">
+        <div class="chart-box">
+          <div class="chart-box-title">Revenue: Actual vs. Counterfactual</div>
+          <div class="chart-box-desc">The shaded area represents the campaign's incremental impact</div>
+          <canvas id="chartTS" height="280"></canvas>
+        </div>
+      </div>
+      <div class="narrative-blocks">
+        <div class="narrative-block" id="nb-pre">
+          <h3>Pre-Campaign Baseline</h3>
+          <p>During the baseline period, the model observes revenue patterns alongside external factors like temperature, consumer confidence, and category demand. This establishes the "normal" expected behavior.</p>
+          <div class="stat" id="nb-pre-days">--</div>
+          <p style="font-size:11px;color:var(--tertiary)">days of baseline data</p>
+        </div>
+        <div class="narrative-block" id="nb-post">
+          <h3>Campaign Period</h3>
+          <p>Once the campaign launches, the model generates a counterfactual prediction. Any sustained divergence between actual and predicted revenue is attributed to the campaign.</p>
+          <div class="stat" id="nb-post-days">--</div>
+          <p style="font-size:11px;color:var(--tertiary)">days of test data</p>
+        </div>
+        <div class="narrative-block" id="nb-lift">
+          <h3>Measured Incremental Lift</h3>
+          <p>The campaign generated measurable extra revenue beyond what would have occurred organically, with external factors fully accounted for.</p>
+          <div class="stat pos" id="nb-lift-val">--</div>
+          <p style="font-size:11px;color:var(--tertiary)">incremental revenue</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story-section" id="sec-results">
+  <div class="story-container">
+    <div class="story-label">Chapter 3</div>
+    <h2 class="story-heading">Campaign Results: Day by Day</h2>
+    <p class="story-text">The pointwise effect shows the daily incremental contribution, while the cumulative view tracks the running total of extra revenue generated throughout the campaign period.</p>
+    <div class="sticky-chart-wrap">
+      <div class="sticky-chart">
+        <div class="chart-box">
+          <div class="chart-box-title">Daily Pointwise Effect</div>
+          <div class="chart-box-desc">Daily incremental revenue contribution</div>
+          <canvas id="chartPW" height="220"></canvas>
+        </div>
+        <div class="chart-box" style="margin-top:16px">
+          <div class="chart-box-title">Cumulative Extra Revenue</div>
+          <div class="chart-box-desc">Running total of incremental impact</div>
+          <canvas id="chartCUM" height="220"></canvas>
+        </div>
+      </div>
+      <div class="narrative-blocks">
+        <div class="narrative-block" id="nb-daily">
+          <h3>Daily Impact Varies</h3>
+          <p>Some days show stronger campaign effects than others. This is normal and reflects the interaction between ad exposure, audience behavior, and external conditions.</p>
+        </div>
+        <div class="narrative-block" id="nb-cumul">
+          <h3>Cumulative Growth</h3>
+          <p>The cumulative effect shows how incremental revenue accumulates over time. A steadily rising curve indicates sustained campaign impact.</p>
+          <div class="stat pos" id="nb-total-incr">--</div>
+          <p style="font-size:11px;color:var(--tertiary)">total extra revenue</p>
+        </div>
+        <div class="narrative-block" id="nb-avg">
+          <h3>Average Daily Lift</h3>
+          <p>The average daily incremental revenue gives a normalized view of the campaign's per-day contribution.</p>
+          <div class="stat accent" id="nb-avg-daily">--</div>
+          <p style="font-size:11px;color:var(--tertiary)">average daily extra revenue</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story-section" id="sec-external">
+  <div class="story-container">
+    <div class="story-label">Chapter 4</div>
+    <h2 class="story-heading">External Factors: What We Control For</h2>
+    <p class="story-text">To isolate the true campaign effect, the model accounts for multiple external signals that independently influence consumer behavior and sales volumes.</p>
+    <div class="ext-story-grid">
+      <div class="ext-story-card" id="ext-weather">
+        <div class="ext-story-title">Temperature &amp; Rainfall</div>
+        <canvas id="chartWeather" height="140"></canvas>
+        <div class="ext-story-src">Source: open-meteo.com</div>
+      </div>
+      <div class="ext-story-card" id="ext-cci">
+        <div class="ext-story-title">Consumer Confidence</div>
+        <canvas id="chartCCI" height="140"></canvas>
+        <div class="ext-story-src">Source: stats.oecd.org</div>
+      </div>
+      <div class="ext-story-card" id="ext-trends">
+        <div class="ext-story-title">Category Demand</div>
+        <canvas id="chartTrends" height="140"></canvas>
+        <div class="ext-story-src">Source: trends.google.com</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="story-section" id="sec-recommendation">
+  <div class="story-container" style="text-align:center">
+    <div class="story-label">Chapter 5</div>
+    <h2 class="story-heading">Recommendation</h2>
+    <p class="story-text" style="margin:0 auto 40px;text-align:center">Based on the measured causal impact, confidence level, and campaign economics, LiftLine generates an actionable recommendation.</p>
+    <div class="rec-story" id="recCard"></div>
+  </div>
+</section>
+
+<footer class="story-footer">
+  <div class="story-footer-text">LiftLine Causal Impact Analysis powered by Platform</div>
+  <a href="/liftline">Back to Dashboard</a> &middot; <a href="/presentation">View Presentation</a> &middot; <a href="/immersive">Explore in 3D</a>
+</footer>
+
+<script>
+var DATA=null,activeIdx=0,charts={};
+var C={accent:'#FE5000',green:'#34d399',red:'#f87171',blue:'#60a5fa',amber:'#fbbf24',purple:'#a78bfa',grid:'rgba(42,42,58,.4)'};
+var tick={color:'#8e8ea0',font:{size:10}};
+
+function fmt(n,cur){return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'EUR',maximumFractionDigits:0}).format(n)}
+function pct(n){return(n>=0?'+':'')+n.toFixed(1)+'%'}
+function prob(p){return(p*100).toFixed(0)+'%'}
+function cTick(camp){return function(v){return new Intl.NumberFormat('en-GB',{style:'currency',currency:camp.meta.retailer_currency||'EUR',notation:'compact',maximumFractionDigits:1}).format(v)}}
+function kill(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+function split(camp){return{pre:camp.rows.filter(function(r){return r.data_source==='pre_ab'}),post:camp.rows.filter(function(r){return r.data_source==='ab_test'})}}
+
+window.addEventListener('scroll',function(){
+  var h=document.documentElement.scrollHeight-window.innerHeight;
+  var pct=h>0?(window.scrollY/h)*100:0;
+  document.getElementById('progressFill').style.width=pct+'%';
+});
+
+var observer=new IntersectionObserver(function(entries){
+  entries.forEach(function(e){
+    if(e.isIntersecting)e.target.classList.add('visible');
+  });
+},{threshold:0.15,rootMargin:'-50px 0px'});
+
+function observeAll(){
+  document.querySelectorAll('.story-section,.narrative-block,.kpi-story,.ext-story-card,.rec-story').forEach(function(el){
+    observer.observe(el);
+  });
+}
+
+fetch('/static/causal_impact_data.json')
+  .then(function(r){return r.json()})
+  .then(function(d){
+    DATA=d;
+    buildCampaignSelector();
+    selectCampaign(0);
+    observeAll();
+    var ld=document.getElementById('loader');ld.classList.add('fade-out');setTimeout(function(){ld.style.display='none'},300);
+  });
+
+function buildCampaignSelector(){
+  var wrap=document.getElementById('campSelector');wrap.textContent='';
+  DATA.campaigns.forEach(function(c,i){
+    var pill=document.createElement('div');
+    pill.className='camp-pill'+(i===0?' active':'');
+    pill.textContent=c.meta.campaign_name;
+    pill.onclick=function(){selectCampaign(i)};
+    wrap.appendChild(pill);
+  });
+}
+
+function selectCampaign(idx){
+  activeIdx=idx;
+  document.querySelectorAll('.camp-pill').forEach(function(p,i){p.classList.toggle('active',i===idx)});
+  var camp=DATA.campaigns[idx];
+  var s=camp.causal_impact_summary;
+  var cur=camp.meta.retailer_currency||'EUR';
+  buildKPIs(camp);
+  buildNarrativeStats(camp);
+  renderTS(camp);
+  renderPW(camp);
+  renderCUM(camp);
+  renderExt(camp);
+  renderRec(camp);
+}
+
+function buildKPIs(camp){
+  var s=camp.causal_impact_summary,cur=camp.meta.retailer_currency||'EUR';
+  var grid=document.getElementById('kpiGrid');grid.textContent='';
+  var kpis=[
+    {val:fmt(s.total_incremental,cur),cls:s.pct_lift>=0?'pos':'neg',label:'Incremental Revenue'},
+    {val:pct(s.pct_lift),cls:'accent',label:'Percentage Lift'},
+    {val:fmt(s.avg_daily_lift,cur),cls:s.pct_lift>=0?'pos':'neg',label:'Avg Daily Lift'},
+    {val:prob(s.prob_positive_effect),cls:'blue',label:'Confidence'}
+  ];
+  kpis.forEach(function(k){
+    var el=document.createElement('div');el.className='kpi-story';
+    var v=document.createElement('div');v.className='kpi-story-val '+k.cls;v.textContent=k.val;
+    var l=document.createElement('div');l.className='kpi-story-label';l.textContent=k.label;
+    el.appendChild(v);el.appendChild(l);grid.appendChild(el);
+    observer.observe(el);
+  });
+}
+
+function buildNarrativeStats(camp){
+  var s=camp.causal_impact_summary,cur=camp.meta.retailer_currency||'EUR';
+  document.getElementById('nb-pre-days').textContent=camp.meta.pre_days;
+  document.getElementById('nb-post-days').textContent=camp.meta.post_days;
+  document.getElementById('nb-lift-val').textContent=fmt(s.total_incremental,cur);
+  document.getElementById('nb-total-incr').textContent=fmt(s.total_incremental,cur);
+  document.getElementById('nb-avg-daily').textContent=fmt(s.avg_daily_lift,cur);
+}
+
+function renderTS(camp){
+  kill('ts');var sp=split(camp);
+  var labels=sp.pre.map(function(r){return r.event_ts}).concat(sp.post.map(function(r){return r.event_ts}));
+  var actual=sp.pre.map(function(r){return r.pre_sale_amount}).concat(sp.post.map(function(r){return r.sale_amount_total}));
+  var cf=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.counterfactual}));
+  var ciU=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.ci_upper}));
+  var ciL=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.ci_lower}));
+  var si=sp.pre.length;
+  charts['ts']=new Chart(document.getElementById('chartTS').getContext('2d'),{
+    type:'line',data:{labels:labels,datasets:[
+      {label:'CI Upper',data:ciU,borderColor:'transparent',backgroundColor:'rgba(96,165,250,.08)',fill:'+1',pointRadius:0,tension:.3,order:4},
+      {label:'CI Lower',data:ciL,borderColor:'transparent',fill:false,pointRadius:0,tension:.3,order:5},
+      {label:'Counterfactual',data:cf,borderColor:C.blue,borderDash:[6,4],borderWidth:1.5,backgroundColor:'transparent',pointRadius:0,tension:.3,order:2},
+      {label:'Actual',data:actual,borderColor:C.accent,borderWidth:2,backgroundColor:'transparent',pointRadius:0,tension:.2,order:1}
+    ]},options:{responsive:true,animation:{duration:600},interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},annotation:{annotations:{split:{type:'line',xMin:si-.5,xMax:si-.5,borderColor:'rgba(255,255,255,.25)',borderWidth:1,borderDash:[4,3]}}}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:10,maxRotation:0}),grid:{display:false}},
+        y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderPW(camp){
+  kill('pw');var sp=split(camp),vals=sp.post.map(function(r){return r.pointwise_effect});
+  charts['pw']=new Chart(document.getElementById('chartPW').getContext('2d'),{
+    type:'bar',data:{labels:sp.post.map(function(r){return r.event_ts}),datasets:[{data:vals,
+      backgroundColor:vals.map(function(v){return v>=0?'rgba(52,211,153,.6)':'rgba(248,113,113,.6)'}),borderRadius:2}]},
+    options:{responsive:true,animation:{duration:600},plugins:{legend:{display:false}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:8}),grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderCUM(camp){
+  kill('cum');var sp=split(camp),cum=sp.post.map(function(r){return r.cumulative_effect});
+  charts['cum']=new Chart(document.getElementById('chartCUM').getContext('2d'),{
+    type:'line',data:{labels:sp.post.map(function(r){return r.event_ts}),datasets:[{data:cum,borderColor:C.green,borderWidth:2,
+      backgroundColor:'rgba(52,211,153,.04)',fill:'origin',pointRadius:0,tension:.3}]},
+    options:{responsive:true,animation:{duration:600},plugins:{legend:{display:false}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:8}),grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderExt(camp){
+  var rows=camp.rows,lbls=rows.map(function(r){return r.event_ts});
+  var nPre=rows.filter(function(r){return r.data_source==='pre_ab'}).length;
+  var ann={split:{type:'line',xMin:nPre-.5,xMax:nPre-.5,borderColor:'rgba(255,255,255,.15)',borderWidth:1,borderDash:[3,3]}};
+  var m={responsive:true,animation:{duration:600},plugins:{legend:{display:false},annotation:{annotations:ann}},
+    scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:5,font:{size:9}}),grid:{display:false}},
+      y:{ticks:Object.assign({},tick,{maxTicksLimit:4,font:{size:9}}),grid:{color:C.grid}}}};
+
+  kill('weather');charts['weather']=new Chart(document.getElementById('chartWeather').getContext('2d'),{
+    type:'line',data:{labels:lbls,datasets:[
+      {data:rows.map(function(r){return r.temperature_celsius}),borderColor:C.red,borderWidth:1.5,pointRadius:0,tension:.3,yAxisID:'yT'},
+      {data:rows.map(function(r){return r.precipitation_mm}),type:'bar',backgroundColor:'rgba(96,165,250,.3)',yAxisID:'yP'}
+    ]},options:Object.assign({},m,{scales:{x:m.scales.x,
+      yT:{position:'left',ticks:Object.assign({},tick,{maxTicksLimit:4,font:{size:9}}),grid:{display:false}},
+      yP:{position:'right',ticks:Object.assign({},tick,{maxTicksLimit:3,font:{size:9}}),grid:{display:false}}}})});
+
+  kill('cci');charts['cci']=new Chart(document.getElementById('chartCCI').getContext('2d'),{
+    type:'line',data:{labels:lbls,datasets:[{data:rows.map(function(r){return r.consumer_confidence_index}),borderColor:C.purple,borderWidth:1.5,pointRadius:0,tension:.4,fill:false}]},
+    options:Object.assign({},m,{scales:{x:m.scales.x,y:Object.assign({},m.scales.y,{suggestedMin:95,suggestedMax:105})}})});
+
+  kill('trends');charts['trends']=new Chart(document.getElementById('chartTrends').getContext('2d'),{
+    type:'line',data:{labels:lbls,datasets:[{data:rows.map(function(r){return r.google_trends_idx}),borderColor:C.amber,borderWidth:1.5,
+      backgroundColor:'rgba(251,191,36,.04)',fill:true,pointRadius:0,tension:.4}]},
+    options:Object.assign({},m,{scales:{x:m.scales.x,y:Object.assign({},m.scales.y,{suggestedMin:0,suggestedMax:100})}})});
+}
+
+function renderRec(camp){
+  var s=camp.causal_impact_summary,cur=camp.meta.retailer_currency||'EUR';
+  var r;
+  if(s.pct_lift>10&&s.prob_positive_effect>.7)r={type:'scale',label:'Increase Budget +'+Math.round(s.pct_lift*.6)+'%',
+    detail:'Strong results: '+pct(s.pct_lift)+' lift with '+prob(s.prob_positive_effect)+' confidence. Incremental revenue: '+fmt(s.total_incremental,cur)+'.',conf:s.prob_positive_effect};
+  else if(s.pct_lift>3)r={type:'scale',label:'Moderate Increase +'+Math.round(s.pct_lift*.4)+'%',
+    detail:'Positive results. Increase budget cautiously while monitoring confidence.',conf:s.prob_positive_effect};
+  else if(s.pct_lift<-2)r={type:'pause',label:'Review Campaign',
+    detail:'Negative measured lift ('+pct(s.pct_lift)+'). Investigate stock issues, competitor activity, or ad fatigue.',conf:1-s.prob_positive_effect};
+  else r={type:'hold',label:'Continue Monitoring',
+    detail:'Results inconclusive ('+pct(s.pct_lift)+'). More data needed for a confident recommendation.',conf:.5};
+
+  var card=document.getElementById('recCard');card.textContent='';card.className='rec-story';
+  var a=document.createElement('div');a.className='rec-story-action '+r.type;a.textContent=r.label;card.appendChild(a);
+  var d=document.createElement('div');d.className='rec-story-detail';d.textContent=r.detail;card.appendChild(d);
+  var c=document.createElement('div');c.className='rec-story-conf';c.textContent='Confidence: '+Math.round(r.conf*100)+'%';
+  var bar=document.createElement('div');bar.className='conf-bar';
+  var fill=document.createElement('div');fill.className='conf-fill'+(r.type==='hold'?' amber':'');
+  fill.style.width=Math.round(r.conf*100)+'%';
+  bar.appendChild(fill);c.appendChild(bar);card.appendChild(c);
+  observer.observe(card);
+}
+</script>
+</body>
+</html>

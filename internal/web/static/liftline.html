@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LiftLine powered by Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+<style>
+:root{
+  --bg:#0c0c14;--surface:#141420;--surface2:#1a1a2a;--border:#2a2a3a;--border-soft:rgba(255,255,255,.06);
+  --text:#f0f0f5;--secondary:#8e8ea0;--tertiary:#5a5a6e;
+  --accent:#FE5000;--accent-dim:rgba(254,80,0,.08);--accent-border:rgba(254,80,0,.2);
+  --positive:#34d399;--positive-dim:rgba(52,211,153,.08);
+  --negative:#f87171;--negative-dim:rgba(248,113,113,.08);
+  --blue:#60a5fa;--blue-dim:rgba(96,165,250,.08);
+  --amber:#fbbf24;
+  --radius-sm:8px;--radius-md:14px;--radius-lg:20px;--radius-xl:28px;
+  --shadow-card:0 2px 8px rgba(0,0,0,.25),0 0 0 1px var(--border-soft);
+  --shadow-card-hover:0 8px 24px rgba(0,0,0,.35),0 0 0 1px rgba(254,80,0,.15);
+  --shadow-panel:0 4px 16px rgba(0,0,0,.3);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',system-ui,sans-serif;font-size:14px;color:var(--text);line-height:1.6;
+  min-height:100vh;background:var(--bg)}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:2px}
+*:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+
+.topbar{position:sticky;top:0;z-index:100;display:flex;align-items:center;gap:16px;
+  padding:0 32px;height:56px;background:var(--bg);border-bottom:1px solid var(--border-soft)}
+.tb-logo{display:flex;align-items:center;gap:12px;text-decoration:none;color:#fff}
+.platform-logo{height:18px;width:auto;opacity:.9}
+.tb-sep{width:1px;height:20px;background:var(--border)}
+.tb-brand{font-size:15px;font-weight:600;letter-spacing:-.2px;color:var(--text)}
+.tb-nav{display:flex;gap:2px;margin-left:24px}
+.tb-nav a{font-size:13px;color:var(--secondary);text-decoration:none;padding:6px 14px;border-radius:var(--radius-sm);transition:all .2s}
+.tb-nav a:hover{color:var(--text);background:var(--surface2)}
+.tb-nav a.active{color:var(--accent);background:var(--accent-dim)}
+.tb-right{margin-left:auto;display:flex;align-items:center;gap:16px}
+.tb-status{display:flex;align-items:center;gap:6px;font-size:11px;color:var(--secondary);
+  letter-spacing:.5px;text-transform:uppercase}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--positive);animation:pulse 2s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.tb-badge{font-size:10px;font-weight:600;letter-spacing:.5px;color:var(--secondary);padding:5px 12px;
+  border:1px solid var(--border);border-radius:var(--radius-sm);cursor:pointer;transition:all .2s}
+.tb-badge:hover{color:var(--text);border-color:var(--accent);background:var(--accent-dim)}
+
+.compliance-shield{display:flex;align-items:center;gap:6px}
+.compliance-shield svg{flex-shrink:0;opacity:.7}
+.compliance-text{font-size:11px;color:var(--secondary);letter-spacing:.3px}
+.compliance-text strong{color:var(--text);font-weight:600}
+.compliance-org{font-size:10px;color:var(--tertiary);letter-spacing:.3px}
+.compliance-sep{width:1px;height:12px;background:var(--border)}
+
+.view-tabs{display:flex;align-items:center;background:var(--bg);border-bottom:1px solid var(--border-soft);padding:0 32px}
+.tab-guide-btn{margin-left:auto;width:28px;height:28px;border-radius:50%;border:1px solid var(--border);
+  background:transparent;color:var(--secondary);font-size:13px;font-weight:600;font-family:'Inter',sans-serif;
+  cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all .15s;flex-shrink:0}
+.tab-guide-btn:hover{color:var(--accent);border-color:var(--accent);background:var(--accent-dim)}
+.tab-guide-btn.active{color:#fff;border-color:var(--accent);background:var(--accent)}
+
+.guide-wrap{max-width:900px;margin:0 auto;padding:32px 32px 80px}
+.guide-hero{text-align:center;padding:40px 0 32px}
+.guide-hero-title{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:8px}
+.guide-hero-sub{font-size:14px;color:var(--secondary);max-width:560px;margin:0 auto;line-height:1.7}
+.guide-toc{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin-bottom:40px}
+.guide-toc-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px 18px;
+  cursor:pointer;transition:all .25s;text-decoration:none;color:inherit;box-shadow:var(--shadow-card)}
+.guide-toc-item:hover{border-color:var(--accent);background:var(--accent-dim);transform:translateY(-2px);box-shadow:var(--shadow-card-hover)}
+.guide-toc-num{font-size:10px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.6px;margin-bottom:4px}
+.guide-toc-label{font-size:13px;font-weight:600;margin-bottom:2px}
+.guide-toc-desc{font-size:11px;color:var(--secondary);line-height:1.5}
+.guide-section{margin-bottom:36px;scroll-margin-top:120px}
+.guide-section-header{display:flex;align-items:center;gap:12px;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--border)}
+.guide-section-num{width:32px;height:32px;border-radius:50%;background:var(--accent);color:#fff;
+  font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.guide-section-title{font-size:18px;font-weight:600;letter-spacing:-.2px}
+.guide-section-tag{font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;
+  letter-spacing:.5px;padding:3px 8px;border:1px solid var(--accent-border);border-radius:3px;margin-left:auto}
+.guide-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:22px;margin-bottom:14px;box-shadow:var(--shadow-card)}
+.guide-card-title{font-size:14px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:8px}
+.guide-card-title svg{flex-shrink:0;color:var(--accent)}
+.guide-card-body{font-size:12px;color:var(--secondary);line-height:1.8}
+.guide-card-body strong{color:var(--text);font-weight:600}
+.guide-card-body ul{margin:8px 0;padding-left:20px}
+.guide-card-body li{margin-bottom:4px}
+.guide-card-body .highlight{color:var(--accent);font-weight:600}
+.guide-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media(max-width:680px){.guide-grid{grid-template-columns:1fr}}
+.guide-term{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:12px 14px;margin-bottom:6px}
+.guide-term-name{font-size:12px;font-weight:600;color:var(--accent);margin-bottom:3px}
+.guide-term-def{font-size:11px;color:var(--secondary);line-height:1.6}
+.guide-flow{display:flex;align-items:center;gap:0;flex-wrap:wrap;margin:12px 0}
+.guide-flow-step{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);padding:10px 16px;
+  font-size:11px;font-weight:600;text-align:center;min-width:100px}
+.guide-flow-arrow{color:var(--tertiary);font-size:14px;padding:0 6px}
+.view-tab{padding:12px 20px;font-size:13px;font-weight:500;color:var(--secondary);cursor:pointer;
+  border-bottom:2px solid transparent;transition:all .2s;position:relative}
+.view-tab:hover{color:var(--text)}
+.view-tab.active{color:var(--text);border-bottom-color:var(--accent);font-weight:600}
+.view-panel{display:none}.view-panel.active{display:block}
+
+.page-header{padding:28px 32px 20px;border-bottom:1px solid var(--border-soft)}
+.page-header-inner{max-width:1400px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:20px;flex-wrap:wrap}
+.page-title{font-size:22px;font-weight:600;letter-spacing:-.3px}
+.page-subtitle{font-size:13px;color:var(--secondary);font-weight:400;margin-left:12px}
+.page-kpis{display:flex;gap:32px}
+.page-kpi-val{font-size:20px;font-weight:600;letter-spacing:-.3px}
+.page-kpi-val.pos{color:var(--positive)}.page-kpi-val.neg{color:var(--negative)}
+.page-kpi-lbl{font-size:11px;color:var(--secondary);text-transform:uppercase;letter-spacing:.5px;margin-top:1px}
+
+.main-wrap{max-width:1400px;margin:0 auto;padding:24px 32px 60px}
+.layout{display:grid;grid-template-columns:240px 1fr 280px;gap:24px;align-items:start}
+@media(max-width:1280px){.layout{grid-template-columns:220px 1fr}.right-col{display:none}}
+@media(max-width:860px){.layout{grid-template-columns:1fr}.left-col{display:none}}
+
+.section-label{font-size:11px;font-weight:600;color:var(--secondary);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:12px}
+
+.agent-list{margin-bottom:24px}
+.agent-item{display:flex;align-items:flex-start;gap:10px;padding:10px 0;border-bottom:1px solid rgba(42,42,58,.5)}
+.agent-item:last-child{border-bottom:none}
+.agent-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;margin-top:5px}
+.agent-dot.complete{background:var(--positive)}
+.agent-dot.pending{background:var(--accent)}
+.agent-dot.monitoring{background:var(--amber)}
+.agent-name{font-size:12px;font-weight:600;margin-bottom:2px}
+.agent-desc{font-size:11px;color:var(--secondary);line-height:1.5}
+.agent-tag{display:inline-block;font-size:10px;font-weight:600;color:var(--secondary);
+  text-transform:uppercase;letter-spacing:.5px;margin-top:4px;padding:2px 6px;
+  border:1px solid var(--border);border-radius:3px}
+.agent-tag.ok{color:var(--positive);border-color:rgba(52,211,153,.25)}
+.agent-tag.warn{color:var(--amber);border-color:rgba(251,191,36,.25)}
+
+.camp-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  padding:14px 16px;margin-bottom:8px;cursor:pointer;transition:all .25s;box-shadow:var(--shadow-card)}
+.camp-card:hover{background:var(--surface2);border-color:#3a3a4a;transform:translateY(-1px);box-shadow:var(--shadow-card-hover)}
+.camp-card.active{border-color:var(--accent);background:var(--accent-dim);box-shadow:0 0 0 1px rgba(254,80,0,.2)}
+.camp-name{font-size:12px;font-weight:600;margin-bottom:4px}
+.camp-meta{font-size:11px;color:var(--secondary);margin-bottom:6px}
+.camp-lift{font-size:18px;font-weight:600;letter-spacing:-.3px}
+.camp-lift.pos{color:var(--positive)}.camp-lift.neg{color:var(--negative)}.camp-lift.neu{color:var(--secondary)}
+.camp-lift-label{font-size:11px;color:var(--secondary);font-weight:400}
+
+.center-col{transition:opacity .15s}
+.center-col.transitioning{opacity:.5}
+
+.campaign-bar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;
+  margin-bottom:20px;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);
+  border-left:3px solid var(--accent);box-shadow:var(--shadow-card)}
+.campaign-bar-name{font-size:15px;font-weight:600}
+.campaign-bar-meta{font-size:12px;color:var(--secondary)}
+
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+@media(max-width:680px){.kpi-row{grid-template-columns:repeat(2,1fr)}}
+.kpi{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-md);padding:20px;position:relative;
+  box-shadow:var(--shadow-card);transition:all .25s}
+.kpi:hover{border-color:#3a3a4a;transform:translateY(-1px);box-shadow:var(--shadow-card-hover)}
+.kpi-label{font-size:10px;font-weight:600;color:var(--secondary);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:10px}
+.kpi-value{font-size:26px;font-weight:700;letter-spacing:-.5px;line-height:1}
+.kpi-value.pos{color:var(--positive)}.kpi-value.neg{color:var(--negative)}
+.kpi-value.accent{color:var(--accent)}.kpi-value.blue{color:var(--blue)}
+.kpi-detail{font-size:11px;color:var(--tertiary);margin-top:6px}
+.kpi-info{position:absolute;top:12px;right:12px;width:16px;height:16px;border-radius:50%;
+  border:1px solid var(--border);color:var(--tertiary);font-size:9px;font-weight:600;
+  display:flex;align-items:center;justify-content:center;cursor:help}
+.kpi-info:hover{color:var(--text);border-color:var(--secondary)}
+.kpi-tip{display:none;position:absolute;top:32px;right:0;width:200px;padding:10px;
+  background:var(--surface2);border:1px solid var(--border);border-radius:6px;
+  font-size:11px;color:var(--secondary);line-height:1.5;z-index:10;box-shadow:0 8px 24px rgba(0,0,0,.4)}
+.kpi:hover .kpi-tip{display:block}
+
+.chart-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:24px;margin-bottom:20px;box-shadow:var(--shadow-panel)}
+.chart-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;gap:12px;flex-wrap:wrap}
+.chart-title{font-size:14px;font-weight:600}
+.chart-desc{font-size:12px;color:var(--secondary);margin-top:3px;max-width:600px;line-height:1.5}
+.chart-legend{display:flex;gap:16px;flex-wrap:wrap}
+.leg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--secondary)}
+.leg-line{width:16px;height:2px}
+.leg-box{width:10px;height:10px;border-radius:2px}
+.chart-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+@media(max-width:680px){.chart-grid{grid-template-columns:1fr}}
+.ext-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:680px){.ext-grid{grid-template-columns:1fr}}
+.ext-card{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;
+  transition:all .25s}
+.ext-card:hover{border-color:#3a3a4a;transform:translateY(-1px)}
+.ext-label{font-size:10px;font-weight:600;color:var(--secondary);text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:8px}
+.ext-src{font-size:10px;color:var(--tertiary);margin-top:6px}
+
+.artf-section{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  padding:20px 24px;margin-bottom:20px;cursor:pointer;transition:all .25s;box-shadow:var(--shadow-card)}
+.artf-section:hover{background:var(--surface2);transform:translateY(-1px);box-shadow:var(--shadow-card-hover)}
+.artf-header{display:flex;align-items:center;justify-content:space-between}
+.artf-title{font-size:13px;font-weight:600}
+.artf-toggle{font-size:10px;color:var(--secondary);transition:transform .2s}
+.artf-body{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:14px}
+@media(max-width:680px){.artf-body{grid-template-columns:1fr}}
+.artf-item{padding:12px 14px;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm)}
+.artf-item-title{font-size:12px;font-weight:600;margin-bottom:2px}
+.artf-item-desc{font-size:11px;color:var(--secondary);line-height:1.5}
+code{background:rgba(254,80,0,.06);color:var(--accent);padding:1px 4px;border-radius:3px;font-size:11px}
+
+.rp{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);position:sticky;top:60px;overflow:hidden;box-shadow:var(--shadow-panel)}
+.rp-header{padding:14px 16px;border-bottom:1px solid var(--border)}
+.rp-title{font-size:14px;font-weight:600}
+.rp-desc{font-size:11px;color:var(--secondary);margin-top:2px}
+.rp-body{padding:14px 16px;max-height:calc(100vh - 200px);overflow-y:auto}
+.rp-step{margin-bottom:16px}
+.rp-step-label{font-size:10px;font-weight:600;color:var(--secondary);text-transform:uppercase;
+  letter-spacing:.8px;margin-bottom:8px;padding-bottom:6px;border-bottom:1px solid var(--border)}
+.field{margin-bottom:10px}
+.field-label{font-size:11px;color:var(--secondary);font-weight:500;margin-bottom:4px;
+  display:flex;justify-content:space-between}
+.field-label .val{color:var(--accent);font-weight:600}
+.field-input,.field-select{width:100%;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius-sm);color:var(--text);font-family:inherit;font-size:12px;padding:8px 10px;transition:border-color .2s}
+.field-input:focus,.field-select:focus{outline:none;border-color:var(--accent)}
+.field-select option{background:var(--surface)}
+.row-2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+input[type=range]{width:100%;accent-color:var(--accent);cursor:pointer}
+.cov-list{display:grid;gap:4px}
+.cov{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:var(--radius-sm);cursor:pointer;
+  border:1px solid var(--border);background:transparent;transition:all .2s}
+.cov:hover{border-color:#3a3a4a}
+.cov input{accent-color:var(--accent);cursor:pointer}
+.cov label{font-size:11px;color:var(--secondary);cursor:pointer;flex:1}
+.cov.on{border-color:var(--accent-border);background:var(--accent-dim)}
+.cov.on label{color:var(--text)}
+
+.rec{border-radius:var(--radius-md);padding:16px;margin-bottom:14px;transition:all .2s}
+.rec:hover{transform:translateY(-1px)}
+.rec.scale{background:var(--positive-dim);border:1px solid rgba(52,211,153,.2)}
+.rec.hold{background:rgba(251,191,36,.06);border:1px solid rgba(251,191,36,.2)}
+.rec.pause{background:var(--negative-dim);border:1px solid rgba(248,113,113,.2)}
+.rec-action{font-size:14px;font-weight:600;margin-bottom:4px}
+.rec.scale .rec-action{color:var(--positive)}.rec.hold .rec-action{color:var(--amber)}.rec.pause .rec-action{color:var(--negative)}
+.rec-detail{font-size:11px;color:var(--secondary);line-height:1.6}
+.rec-conf{font-size:11px;color:var(--secondary);margin-top:8px}
+.conf-bar{height:3px;background:var(--border);border-radius:2px;margin-top:4px;overflow:hidden}
+.conf-fill{height:100%;border-radius:2px;background:var(--positive);transition:width .6s}
+.conf-fill.amber{background:var(--amber)}
+.divider{height:1px;background:var(--border);margin:12px 0}
+.btn-row{display:flex;gap:8px;margin-top:12px}
+.btn{flex:1;padding:10px;border-radius:var(--radius-sm);border:none;font-family:inherit;font-size:12px;
+  font-weight:600;cursor:pointer;transition:all .2s}
+.btn-ok{background:var(--positive);color:#000}
+.btn-ok:hover{opacity:.9;transform:translateY(-1px)}
+.btn-mod{background:transparent;color:var(--accent);border:1px solid var(--accent-border)}
+.btn-mod:hover{background:var(--accent-dim)}
+.btn-no{background:transparent;color:var(--negative);border:1px solid rgba(248,113,113,.2)}
+.btn-no:hover{background:var(--negative-dim)}
+.submit-msg{display:none;margin-top:10px;padding:8px 12px;border-radius:4px;font-size:11px;font-weight:500;text-align:center}
+.chat-section{margin-top:20px}
+.chat-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);overflow:hidden;box-shadow:var(--shadow-panel)}
+.chat-header{padding:14px 18px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:center}
+.chat-header-title{font-size:13px;font-weight:600}
+.chat-header-tag{font-size:10px;color:var(--positive);font-weight:500;padding:3px 8px;
+  border:1px solid rgba(52,211,153,.2);border-radius:3px}
+.chat-body{height:280px;overflow-y:auto;padding:14px 18px}
+.chat-msg{margin-bottom:10px;padding:12px 16px;border-radius:var(--radius-md);font-size:12px;line-height:1.6}
+.chat-msg.system{background:var(--surface2);border:1px solid var(--border)}
+.chat-msg.user{background:var(--accent-dim);border:1px solid var(--accent-border);margin-left:40px}
+.chat-msg.insight{background:var(--positive-dim);border:1px solid rgba(52,211,153,.15)}
+.chat-sender{font-size:10px;font-weight:600;color:var(--secondary);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:4px}
+.chat-msg.user .chat-sender{color:var(--text)}
+.chat-msg.insight .chat-sender{color:var(--positive)}
+.chat-btns{display:flex;gap:8px;margin-top:8px}
+.chat-btn{padding:5px 12px;border-radius:4px;border:none;font-family:inherit;font-size:10px;
+  font-weight:600;cursor:pointer;transition:all .15s}
+.chat-btn.yes{background:var(--positive);color:#000}
+.chat-btn.no{background:transparent;color:var(--secondary);border:1px solid var(--border)}
+.chat-typing{padding:8px 18px;font-size:11px;color:var(--tertiary);display:none}
+.chat-typing.visible{display:block}
+.chat-input-row{display:flex;border-top:1px solid var(--border);padding:10px 14px;gap:8px}
+.chat-text{flex:1;background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text);font-family:inherit;font-size:12px;padding:8px 12px}
+.chat-text:focus{outline:none;border-color:var(--accent)}
+.chat-mic{background:transparent;border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;
+  color:var(--secondary);font-size:14px;cursor:pointer;transition:all .2s;display:flex;align-items:center}
+.chat-mic:hover{border-color:var(--accent);color:var(--accent)}
+.chat-mic.listening{border-color:var(--negative);color:var(--negative);animation:pulse-mic 1s ease-in-out infinite}
+.chat-mic.unsupported{display:none}
+@keyframes pulse-mic{0%,100%{box-shadow:0 0 0 0 rgba(248,113,113,.2)}50%{box-shadow:0 0 0 6px rgba(248,113,113,0)}}
+.chat-submit{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 14px;
+  font-family:inherit;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.chat-submit:hover{opacity:.9}
+
+@media(max-width:1280px){.fab{display:flex}}
+.right-col.mob-open{display:block!important;position:fixed;right:0;top:0;bottom:0;
+  width:300px;z-index:150;overflow-y:auto;padding:20px;background:var(--bg)}
+
+#loader{position:fixed;inset:0;z-index:999;background:var(--bg);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;transition:opacity .4s}
+#loader.fade-out{opacity:0;pointer-events:none}
+.spinner{width:36px;height:36px;border:2px solid var(--border);
+  border-top-color:var(--accent);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+#loader .ld-name{font-size:15px;font-weight:600;letter-spacing:-.2px}
+#loader .ld-sub{font-size:11px;color:var(--secondary)}
+
+.modal-overlay{display:none;position:fixed;inset:0;z-index:200;background:rgba(12,12,20,.92);
+  backdrop-filter:blur(8px);align-items:center;justify-content:center}
+.modal-overlay.open{display:flex}
+.modal{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);
+  padding:32px;max-width:640px;width:95%;max-height:85vh;overflow-y:auto;box-shadow:0 24px 48px rgba(0,0,0,.5)}
+
+.welcome-overlay{display:none;position:fixed;inset:0;z-index:250;background:rgba(12,12,20,.96);
+  backdrop-filter:blur(12px);align-items:center;justify-content:center;flex-direction:column}
+.welcome-overlay.open{display:flex}
+.welcome-box{max-width:720px;width:95%;text-align:center}
+.welcome-logo{display:flex;align-items:center;justify-content:center;gap:12px;margin-bottom:8px}
+.welcome-logo img{height:22px;opacity:.9}
+.welcome-logo-sep{width:1px;height:22px;background:var(--border)}
+.welcome-logo-brand{font-size:18px;font-weight:700;letter-spacing:-.3px}
+.welcome-title{font-size:28px;font-weight:700;letter-spacing:-.5px;margin-bottom:8px;margin-top:20px}
+.welcome-sub{font-size:14px;color:var(--secondary);max-width:480px;margin:0 auto 32px;line-height:1.7}
+.welcome-roles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:24px}
+@media(max-width:680px){.welcome-roles{grid-template-columns:1fr}}
+.welcome-role{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-xl);padding:32px 24px;
+  cursor:pointer;transition:all .3s;text-align:center;box-shadow:var(--shadow-card)}
+.welcome-role:hover{border-color:var(--accent);background:var(--accent-dim);transform:translateY(-4px);box-shadow:var(--shadow-card-hover)}
+.welcome-role-icon{width:48px;height:48px;border-radius:50%;margin:0 auto 14px;display:flex;
+  align-items:center;justify-content:center}
+.welcome-role-icon svg{color:inherit}
+.welcome-role-title{font-size:15px;font-weight:600;margin-bottom:6px}
+.welcome-role-desc{font-size:12px;color:var(--secondary);line-height:1.6}
+.welcome-role-tab{font-size:10px;font-weight:600;color:var(--accent);text-transform:uppercase;
+  letter-spacing:.5px;margin-top:10px}
+.modal-close{float:right;background:none;border:none;color:var(--secondary);font-size:18px;cursor:pointer}
+.modal-close:hover{color:var(--text)}
+.modal-title{font-size:18px;font-weight:600;margin-bottom:6px}
+.modal-lead{font-size:12px;color:var(--secondary);margin-bottom:20px;line-height:1.6}
+.modal-section{margin-bottom:18px}
+.modal-section h4{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;
+  letter-spacing:.6px;margin-bottom:10px;padding-left:8px;border-left:2px solid var(--accent)}
+.modal-table{width:100%;border-collapse:collapse;font-size:12px}
+.modal-table th{text-align:left;color:var(--secondary);font-size:10px;font-weight:600;
+  text-transform:uppercase;letter-spacing:.5px;padding:6px 10px;border-bottom:1px solid var(--border)}
+.modal-table td{padding:6px 10px;border-bottom:1px solid rgba(42,42,58,.4);color:var(--secondary)}
+.modal-table td:first-child{color:var(--text);font-weight:500}
+
+.ops-wrap{padding:28px 32px;max-width:1400px;margin:0 auto}
+.ops-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:24px;flex-wrap:wrap;gap:12px}
+.ops-header h1{font-size:20px;font-weight:600}
+.ops-header p{font-size:12px;color:var(--secondary)}
+.ops-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:860px){.ops-grid{grid-template-columns:1fr}}
+.ops-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);padding:24px;box-shadow:var(--shadow-card)}
+.ops-card-title{font-size:14px;font-weight:600;margin-bottom:6px}
+.ops-card-desc{font-size:11px;color:var(--secondary);margin-bottom:14px}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:14px}
+.stat{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;text-align:center}
+.stat .v{font-size:18px;font-weight:600}
+.stat .l{font-size:11px;color:var(--secondary);margin-top:3px}
+.data-table{width:100%;border-collapse:collapse;font-size:12px}
+.data-table th{text-align:left;font-size:10px;font-weight:600;color:var(--secondary);text-transform:uppercase;
+  letter-spacing:.4px;padding:8px 10px;border-bottom:1px solid var(--border)}
+.data-table td{padding:8px 10px;border-bottom:1px solid rgba(42,42,58,.3);color:var(--text)}
+.data-table tr:hover{background:rgba(254,80,0,.02)}
+.data-table .pos{color:var(--positive);font-weight:600}
+.data-table .neg{color:var(--negative);font-weight:600}
+.checkpoint{background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);padding:16px;margin-bottom:10px;
+  transition:all .2s}
+.checkpoint:hover{border-color:#3a3a4a;transform:translateY(-1px)}
+.checkpoint-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.checkpoint-type{font-size:11px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.4px}
+.checkpoint-time{font-size:11px;color:var(--tertiary)}
+.checkpoint-text{font-size:12px;color:var(--text);line-height:1.6;margin-bottom:8px}
+.checkpoint-btns{display:flex;gap:6px}
+
+.view-tab-sub{display:block;font-size:9px;font-weight:500;color:var(--tertiary);letter-spacing:.2px;
+  margin-top:1px;opacity:.8;transition:opacity .2s}
+.view-tab:hover .view-tab-sub,.view-tab.active .view-tab-sub{opacity:1}
+
+.welcome-skip{font-size:13px;color:var(--secondary);cursor:pointer;transition:all .2s;
+  background:none;border:1px solid var(--border);font-family:inherit;margin-top:16px;
+  padding:10px 28px;border-radius:var(--radius-sm);letter-spacing:.2px}
+.welcome-skip:hover{color:var(--text);border-color:var(--accent);background:var(--accent-dim)}
+
+.chat-suggestions{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px 4px}
+.chat-chip{background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--radius-sm);
+  padding:5px 12px;font-size:11px;color:var(--accent);cursor:pointer;font-family:inherit;
+  transition:all .2s;white-space:nowrap}
+.chat-chip:hover{background:var(--accent);color:#fff;transform:translateY(-1px)}
+
+.camp-list-hint{font-size:10px;color:var(--tertiary);margin-bottom:8px;display:flex;align-items:center;gap:4px}
+.camp-list-hint svg{flex-shrink:0;opacity:.6}
+
+.compliance-strip{display:flex;align-items:center;justify-content:center;gap:8px;
+  padding:6px 32px;background:rgba(254,80,0,.04);border-bottom:1px solid rgba(254,80,0,.12);
+  transition:all .3s;overflow:hidden;max-height:40px}
+.compliance-strip.collapsed{max-height:0;padding:0 32px;border-bottom-color:transparent;opacity:0;pointer-events:none}
+.compliance-dismiss{background:none;border:none;color:var(--tertiary);font-size:14px;cursor:pointer;
+  padding:2px 6px;margin-left:8px;transition:color .2s;line-height:1}
+.compliance-dismiss:hover{color:var(--text)}
+
+.guide-hint{display:flex;align-items:center;gap:10px;padding:10px 16px;
+  background:var(--accent-dim);border:1px solid var(--accent-border);border-radius:var(--radius-md);
+  margin-bottom:16px;font-size:12px;color:var(--secondary);cursor:pointer;transition:all .2s}
+.guide-hint:hover{background:rgba(254,80,0,.12);border-color:var(--accent)}
+.guide-hint strong{color:var(--text);font-weight:600}
+.guide-hint-close{background:none;border:none;color:var(--tertiary);font-size:14px;cursor:pointer;
+  margin-left:auto;padding:2px 6px;transition:color .2s}
+.guide-hint-close:hover{color:var(--text)}
+
+.fab{display:none;position:fixed;bottom:20px;right:20px;z-index:50;
+  background:var(--accent);color:#fff;border:none;border-radius:var(--radius-md);
+  height:48px;font-size:12px;font-weight:600;cursor:pointer;
+  box-shadow:0 4px 16px rgba(254,80,0,.3);align-items:center;justify-content:center;gap:8px;
+  transition:all .2s;padding:0 18px}
+.fab svg{flex-shrink:0}
+.fab:hover{transform:translateY(-2px);box-shadow:0 8px 24px rgba(254,80,0,.4)}
+
+.submit-msg.ok{background:var(--positive-dim);color:var(--positive);border:1px solid rgba(52,211,153,.2);
+  animation:slideUp .3s ease}
+.submit-msg.no{background:var(--negative-dim);color:var(--negative);border:1px solid rgba(248,113,113,.2);
+  animation:slideUp .3s ease}
+@keyframes slideUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+.camp-card.active .camp-name{color:var(--accent)}
+
+.scenario-panel{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-lg);
+  overflow:hidden;box-shadow:var(--shadow-panel);margin-bottom:24px}
+.scenario-header{padding:18px 24px;border-bottom:1px solid var(--border);display:flex;justify-content:space-between;align-items:flex-start}
+.scenario-header-left{display:flex;flex-direction:column;gap:4px}
+.scenario-title{font-size:15px;font-weight:700;display:flex;align-items:center;gap:8px}
+.scenario-title svg{color:var(--accent);flex-shrink:0}
+.scenario-desc{font-size:11px;color:var(--secondary);line-height:1.6;max-width:520px}
+.scenario-artf-tag{font-size:9px;font-weight:600;color:var(--accent);text-transform:uppercase;
+  letter-spacing:.5px;padding:4px 10px;border:1px solid var(--accent-border);border-radius:var(--radius-sm);
+  background:var(--accent-dim);white-space:nowrap;height:fit-content}
+.scenario-body{padding:24px}
+.scenario-sliders{display:grid;grid-template-columns:1fr;gap:16px;margin-bottom:24px}
+.scenario-slider-row{display:flex;align-items:center;gap:14px;padding:12px 16px;
+  background:var(--bg);border:1px solid var(--border);border-radius:var(--radius-md);transition:border-color .2s}
+.scenario-slider-row:hover{border-color:rgba(255,255,255,.12)}
+.scenario-camp-name{font-size:12px;font-weight:600;min-width:180px;display:flex;flex-direction:column;gap:2px}
+.scenario-camp-sub{font-size:10px;color:var(--tertiary);font-weight:400}
+.scenario-slider-wrap{flex:1;display:flex;align-items:center;gap:12px}
+.scenario-slider{flex:1;-webkit-appearance:none;appearance:none;height:4px;border-radius:2px;
+  background:var(--border);outline:none;cursor:pointer;transition:background .2s}
+.scenario-slider::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;
+  border-radius:50%;background:var(--accent);cursor:pointer;border:2px solid var(--surface);
+  box-shadow:0 0 0 2px var(--accent);transition:all .15s}
+.scenario-slider::-webkit-slider-thumb:hover{transform:scale(1.2);box-shadow:0 0 0 3px rgba(254,80,0,.4)}
+.scenario-slider::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:var(--accent);
+  cursor:pointer;border:2px solid var(--surface);box-shadow:0 0 0 2px var(--accent)}
+.scenario-val{font-size:13px;font-weight:700;min-width:48px;text-align:right;font-variant-numeric:tabular-nums}
+.scenario-val.pos{color:var(--positive)}
+.scenario-val.neg{color:var(--negative)}
+.scenario-val.zero{color:var(--secondary)}
+.scenario-current{font-size:10px;color:var(--tertiary);min-width:80px;text-align:right}
+.scenario-summary{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:20px}
+.scenario-metric{padding:14px 16px;background:var(--bg);border:1px solid var(--border);
+  border-radius:var(--radius-md);text-align:center;transition:all .3s}
+.scenario-metric-label{font-size:9px;font-weight:600;color:var(--tertiary);text-transform:uppercase;
+  letter-spacing:.5px;margin-bottom:6px}
+.scenario-metric-value{font-size:18px;font-weight:700;font-variant-numeric:tabular-nums}
+.scenario-metric-detail{font-size:10px;color:var(--tertiary);margin-top:3px}
+.scenario-metric.highlight{border-color:var(--accent-border);background:var(--accent-dim)}
+.scenario-chart-wrap{position:relative}
+.scenario-actions{display:flex;align-items:center;gap:12px;margin-top:20px;padding-top:16px;
+  border-top:1px solid var(--border)}
+.scenario-reset{background:none;border:1px solid var(--border);color:var(--secondary);
+  border-radius:var(--radius-sm);padding:8px 16px;font-size:11px;font-weight:600;
+  cursor:pointer;font-family:inherit;transition:all .2s}
+.scenario-reset:hover{border-color:var(--text);color:var(--text)}
+.scenario-apply{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);
+  padding:8px 20px;font-size:11px;font-weight:600;cursor:pointer;font-family:inherit;
+  transition:all .2s;box-shadow:0 2px 8px rgba(254,80,0,.2)}
+.scenario-apply:hover{transform:translateY(-1px);box-shadow:0 4px 16px rgba(254,80,0,.3)}
+.scenario-note{font-size:10px;color:var(--tertiary);margin-left:auto;max-width:280px;line-height:1.5}
+.scenario-note svg{vertical-align:-2px;margin-right:4px}
+.scenario-total-bar{display:flex;align-items:center;gap:12px;padding:12px 16px;margin-bottom:20px;
+  background:rgba(254,80,0,.04);border:1px solid var(--accent-border);border-radius:var(--radius-md)}
+.scenario-total-label{font-size:11px;font-weight:600;color:var(--secondary)}
+.scenario-total-val{font-size:13px;font-weight:700;margin-left:auto;font-variant-numeric:tabular-nums}
+.scenario-total-warn{font-size:10px;color:var(--amber);margin-left:8px;display:none;align-items:center;gap:4px}
+@media(max-width:900px){.scenario-summary{grid-template-columns:repeat(2,1fr)}
+  .scenario-camp-name{min-width:120px}}
+</style>
+</head>
+<body>
+
+<div class="welcome-overlay" id="welcomeOverlay" role="dialog" aria-modal="true" aria-label="Choose your role">
+  <div class="welcome-box">
+    <div class="welcome-logo">
+      <img src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'><text x='0' y='20' font-family='sans-serif' font-size='16' font-weight='800' fill='%2300AEEF'>Platform</text></svg>" alt="Platform">
+      <div class="welcome-logo-sep"></div>
+      <div class="welcome-logo-brand">LiftLine</div>
+    </div>
+    <div class="welcome-title">Welcome to LiftLine</div>
+    <div class="welcome-sub">Incremental lift measurement powered by Bayesian causal impact. Choose your role to see the view most relevant to you.</div>
+    <div class="welcome-roles">
+      <div class="welcome-role" data-role="brand" tabindex="0" role="button" aria-label="Brand Advertiser - opens Brand Dashboard">
+        <div class="welcome-role-icon" style="background:rgba(254,80,0,.1);color:var(--accent)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+        </div>
+        <div class="welcome-role-title">Brand Advertiser</div>
+        <div class="welcome-role-desc">See Mars Chocolate's campaign performance at Asda, including incremental lift, daily impact, and AI-powered budget recommendations.</div>
+        <div class="welcome-role-tab">Brand Dashboard</div>
+      </div>
+      <div class="welcome-role" data-role="retailer" tabindex="0" role="button" aria-label="Retailer Publisher - opens Retailers View">
+        <div class="welcome-role-icon" style="background:rgba(52,211,153,.1);color:var(--positive)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        </div>
+        <div class="welcome-role-title">Retailer / Publisher</div>
+        <div class="welcome-role-desc">See how Asda's retail media network is monetizing through brand campaigns and proving incrementality.</div>
+        <div class="welcome-role-tab">Retailers View</div>
+      </div>
+      <div class="welcome-role" data-role="platform" tabindex="0" role="button" aria-label="Platform Internal - opens Agent Operations">
+        <div class="welcome-role-icon" style="background:rgba(96,165,250,.1);color:var(--blue)">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+        </div>
+        <div class="welcome-role-title">Platform Internal</div>
+        <div class="welcome-role-desc">Operations center with cross-campaign monitoring, agent status, and pending checkpoint approvals.</div>
+        <div class="welcome-role-tab">Agent Operations</div>
+      </div>
+    </div>
+    <button class="welcome-skip" id="welcomeSkip">Skip and explore all views</button>
+  </div>
+</div>
+
+<div id="loader">
+  <div class="spinner"></div>
+  <div class="ld-name">LiftLine</div>
+  <div class="ld-sub">powered by Platform</div>
+</div>
+
+<div class="modal-overlay" id="artfModal">
+  <div class="modal">
+    <button class="modal-close" id="closeArtfModal" aria-label="Close modal">&times;</button>
+    <div class="modal-title">ARTF Compliance</div>
+    <div class="modal-lead">LiftLine is built as an ARTF-compliant agent container aligned with the IAB Tech Lab Agentic RTB Framework (v1.0).</div>
+    <div class="modal-section">
+      <h4>Architecture Mapping</h4>
+      <table class="modal-table">
+        <tr><th>Component</th><th>ARTF Concept</th><th>Implementation</th></tr>
+        <tr><td>LiftLine Container</td><td>Agent Container</td><td>OCI-compliant image, deployed as sidecar into DSP/Retail Media platform</td></tr>
+        <tr><td>Data + Causal Agent</td><td>Structural Agentic</td><td>Orchestration from <code>fact_ab_test_daily</code> producing mutation proposals</td></tr>
+        <tr><td>Policy Agent</td><td>Intent Declaration</td><td>Budget recommendations as <code>ADJUST_DEAL_FLOOR</code>, <code>BID_SHADE</code></td></tr>
+        <tr><td>Guardrail Agent</td><td>Orchestrator Constraints</td><td>CPA/ROAS thresholds enforced before mutations</td></tr>
+        <tr><td>Advertiser Panel</td><td>Orchestrator Approval</td><td>Human-in-the-loop review and approval</td></tr>
+        <tr><td>MCP Endpoint</td><td>Model Context Protocol</td><td>Results exposed via <code>/mcp</code></td></tr>
+      </table>
+    </div>
+    <div class="modal-section">
+      <h4>Sample Mutation</h4>
+      <pre style="background:var(--bg);border:1px solid var(--border);border-radius:4px;padding:14px;font-size:11px;color:var(--accent);overflow-x:auto;white-space:pre-wrap">{
+  "id": "liftline-mutation-asda-20251015",
+  "lifecycle": "LIFECYCLE_DSP_BID_RESPONSE",
+  "applicable_intents": ["ADJUST_DEAL_FLOOR", "BID_SHADE"],
+  "causal_evidence": { "pct_lift": 18.9, "prob_positive": 0.850 },
+  "status": "PENDING_ORCHESTRATOR_APPROVAL"
+}</pre>
+    </div>
+    <div class="modal-section">
+      <h4>Compliance Status</h4>
+      <table class="modal-table">
+        <tr><th>Standard</th><th>Status</th></tr>
+        <tr><td>ARTF v1.0</td><td style="color:var(--positive)">Compliant</td></tr>
+        <tr><td>OpenRTB 2.6</td><td style="color:var(--positive)">Compliant</td></tr>
+        <tr><td>OCI Container</td><td style="color:var(--positive)">Compliant</td></tr>
+        <tr><td>MCP Protocol</td><td style="color:var(--positive)">Compliant</td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<div class="topbar">
+  <a href="/" class="tb-logo">
+    <img class="platform-logo" src="data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 30'><text x='0' y='20' font-family='sans-serif' font-size='16' font-weight='800' fill='%2300AEEF'>Platform</text></svg>" alt="Platform">
+    <div class="tb-sep"></div>
+    <div class="tb-brand">LiftLine</div>
+  </a>
+  <nav class="tb-nav">
+    <a href="/">ARTF Tester</a>
+    <a href="/liftline" class="active">Dashboard</a>
+    <a href="/story">Story</a>
+    <a href="/presentation">Presentation</a>
+    <a href="/immersive">Immersive</a>
+    <a href="/static/spec.html">Specification</a>
+  </nav>
+  <div class="tb-right">
+    <div class="tb-status"><div class="status-dot"></div>Live</div>
+    <div class="tb-badge" id="openArtfModal" tabindex="0" role="button">ARTF v1.0</div>
+  </div>
+</div>
+
+<div class="compliance-strip" id="complianceStrip">
+  <div class="compliance-shield">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#FE5000" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <span class="compliance-text">Compliant with <strong>Agentic Real-Time Framework (ARTF)</strong></span>
+  </div>
+  <div class="compliance-sep"></div>
+  <span class="compliance-org">IAB Tech Lab</span>
+  <button class="compliance-dismiss" id="complianceDismiss" aria-label="Dismiss compliance banner" title="Dismiss">&times;</button>
+</div>
+
+<div class="view-tabs" role="tablist">
+  <div class="view-tab active" id="tab-brand" role="tab" tabindex="0" aria-selected="true" aria-controls="view-brand">Brand Dashboard<span class="view-tab-sub">Mars Chocolate at Asda</span></div>
+  <div class="view-tab" id="tab-retailer" role="tab" tabindex="0" aria-selected="false" aria-controls="view-retailer">Retailers View<span class="view-tab-sub">Asda monetization & lift</span></div>
+  <div class="view-tab" id="tab-mmm" role="tab" tabindex="0" aria-selected="false" aria-controls="view-mmm">MMM / Dual<span class="view-tab-sub">Cross-validated attribution</span></div>
+  <div class="view-tab" id="tab-container" role="tab" tabindex="0" aria-selected="false" aria-controls="view-container">ARTF Container<span class="view-tab-sub">Agent architecture</span></div>
+  <div class="view-tab" id="tab-platform" role="tab" tabindex="0" aria-selected="false" aria-controls="view-platform">Platform Internal<span class="view-tab-sub">Operations center</span></div>
+  <button class="tab-guide-btn" id="tab-guide" title="Platform Guide" aria-label="Open guide">i</button>
+</div>
+
+<div id="view-brand" class="view-panel active" role="tabpanel">
+
+<div class="page-header">
+  <div class="page-header-inner">
+    <div>
+      <span class="page-title">Mars Chocolate</span>
+      <span class="page-subtitle">Campaign Performance at Asda</span>
+    </div>
+    <div class="page-kpis">
+      <div><div class="page-kpi-val" id="hkpi-camps">1</div><div class="page-kpi-lbl">Campaign</div></div>
+      <div><div class="page-kpi-val" id="hkpi-positive">--</div><div class="page-kpi-lbl">Lift Status</div></div>
+      <div><div class="page-kpi-val pos" id="hkpi-avg">--</div><div class="page-kpi-lbl">Revenue Lift</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="main-wrap">
+<div class="layout">
+
+  <div class="left-col">
+    <div class="agent-list">
+      <div class="section-label">Agent Activity</div>
+      <div class="agent-item">
+        <div class="agent-dot complete"></div>
+        <div>
+          <div class="agent-name">Data Agent</div>
+          <div class="agent-desc">Ingested Mars Chocolate campaign from <code>fact_ab_test_daily</code> with external enrichment</div>
+          <div class="agent-tag ok">Complete</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-dot complete"></div>
+        <div>
+          <div class="agent-name">Causal Agent</div>
+          <div class="agent-desc">Model fitted. 90-day baseline. Impact estimate with 95% confidence.</div>
+          <div class="agent-tag ok">Complete</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-dot pending"></div>
+        <div>
+          <div class="agent-name">Policy Agent</div>
+          <div class="agent-desc">Recommendations ready. Awaiting your review.</div>
+          <div class="agent-tag">Pending</div>
+        </div>
+      </div>
+      <div class="agent-item">
+        <div class="agent-dot monitoring"></div>
+        <div>
+          <div class="agent-name">Guardrail Agent</div>
+          <div class="agent-desc">Cost controls active. Return targets met.</div>
+          <div class="agent-tag warn">Monitoring</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-label">Campaign</div>
+    <div id="camp-list"></div>
+  </div>
+
+  <div class="center-col" id="centerCol">
+
+    <div class="guide-hint" id="guideHint" style="display:none">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+      <span><strong>First time here?</strong> Open the Platform Guide for a walkthrough of every section.</span>
+      <button class="guide-hint-close" id="guideHintClose" aria-label="Dismiss hint">&times;</button>
+    </div>
+
+    <div class="campaign-bar">
+      <div class="campaign-bar-name" id="ctx-name">--</div>
+      <div class="campaign-bar-meta" id="ctx-meta">--</div>
+    </div>
+
+    <div class="artf-section" id="artfBox" tabindex="0" role="button">
+      <div class="artf-header">
+        <div class="artf-title">ARTF-Compliant Measurement Agent</div>
+        <div class="artf-toggle" id="artfToggle">Show details</div>
+      </div>
+      <div class="artf-body" id="artfBody" style="display:none">
+        <div class="artf-item">
+          <div class="artf-item-title">Container Agent</div>
+          <div class="artf-item-desc">OCI sidecar deployed into DSP/Retail Media infrastructure per ARTF spec</div>
+        </div>
+        <div class="artf-item">
+          <div class="artf-item-title">Intent Declarations</div>
+          <div class="artf-item-desc">Recommendations as <code>ADJUST_DEAL_FLOOR</code> and <code>BID_SHADE</code> mutations</div>
+        </div>
+        <div class="artf-item">
+          <div class="artf-item-title">MCP Interface</div>
+          <div class="artf-item-desc">Results at <code>/mcp</code> for LLM-driven orchestration</div>
+        </div>
+        <div class="artf-item">
+          <div class="artf-item-title">Orchestrator Approval</div>
+          <div class="artf-item-desc">You review and approve all changes before they take effect</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi">
+        <div class="kpi-label">Extra Revenue</div>
+        <div class="kpi-value pos" id="kpi-incr">--</div>
+        <div class="kpi-detail" id="kpi-cur">--</div>
+        <div class="kpi-info">?</div>
+        <div class="kpi-tip">Additional revenue directly attributable to this campaign, measured against a statistical counterfactual.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Revenue Lift</div>
+        <div class="kpi-value accent" id="kpi-lift">--</div>
+        <div class="kpi-detail">vs. expected without campaign</div>
+        <div class="kpi-info">?</div>
+        <div class="kpi-tip">Percentage increase in revenue compared to the predicted baseline without the campaign.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Avg Daily Impact</div>
+        <div class="kpi-value pos" id="kpi-daily">--</div>
+        <div class="kpi-detail">per day during test</div>
+        <div class="kpi-info">?</div>
+        <div class="kpi-tip">Average extra revenue generated each day during the campaign test period.</div>
+      </div>
+      <div class="kpi">
+        <div class="kpi-label">Confidence</div>
+        <div class="kpi-value blue" id="kpi-prob">--</div>
+        <div class="kpi-detail">likelihood the lift is real</div>
+        <div class="kpi-info">?</div>
+        <div class="kpi-tip">Statistical confidence that the campaign caused a real revenue increase. Above 80% is strong; above 95% is very strong.</div>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="chart-header">
+        <div>
+          <div class="chart-title">Revenue: Actual vs. Counterfactual</div>
+          <div class="chart-desc">The gap between actual revenue and the predicted baseline represents the campaign's incremental impact. The vertical line marks campaign start.</div>
+        </div>
+        <div class="chart-legend">
+          <div class="leg"><div class="leg-line" style="background:var(--accent)"></div>Actual</div>
+          <div class="leg"><div class="leg-line" style="background:var(--blue);border-top:2px dashed var(--blue);height:0"></div>Counterfactual</div>
+          <div class="leg"><div class="leg-box" style="background:var(--blue-dim);border:1px solid rgba(96,165,250,.3)"></div>95% CI</div>
+        </div>
+      </div>
+      <canvas id="chartTS" height="260"></canvas>
+    </div>
+
+    <div class="chart-grid">
+      <div class="chart-panel" style="margin-bottom:0">
+        <div class="chart-header">
+          <div><div class="chart-title">Daily Pointwise Effect</div>
+          <div class="chart-desc">Daily incremental revenue contribution.</div></div>
+        </div>
+        <canvas id="chartPW" height="180"></canvas>
+      </div>
+      <div class="chart-panel" style="margin-bottom:0">
+        <div class="chart-header">
+          <div><div class="chart-title">Cumulative Extra Revenue</div>
+          <div class="chart-desc">Running total of incremental revenue.</div></div>
+        </div>
+        <canvas id="chartCUM" height="180"></canvas>
+      </div>
+    </div>
+
+    <div class="chart-panel">
+      <div class="chart-header">
+        <div><div class="chart-title">External Factors</div>
+        <div class="chart-desc">These influences are accounted for in the model to isolate the true campaign effect.</div></div>
+      </div>
+      <div class="ext-grid">
+        <div class="ext-card">
+          <div class="ext-label">Temperature &amp; Rainfall</div>
+          <canvas id="chartW" height="100"></canvas>
+          <div class="ext-src">open-meteo.com</div>
+        </div>
+        <div class="ext-card">
+          <div class="ext-label">Consumer Confidence</div>
+          <canvas id="chartCCI" height="100"></canvas>
+          <div class="ext-src">stats.oecd.org</div>
+        </div>
+        <div class="ext-card">
+          <div class="ext-label">Category Demand</div>
+          <canvas id="chartGT" height="100"></canvas>
+          <div class="ext-src">trends.google.com</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scenario-panel" id="scenarioPanel">
+      <div class="scenario-header">
+        <div class="scenario-header-left">
+          <div class="scenario-title">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>
+            Scenario Builder
+          </div>
+          <div class="scenario-desc">Simulate budget reallocation across campaigns and preview the projected lift impact before submitting your decision. The agent recalculates estimated incremental revenue using your causal impact models.</div>
+        </div>
+        <div class="scenario-artf-tag">
+          <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px;margin-right:3px"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          ARTF Human-in-the-Loop
+        </div>
+      </div>
+      <div class="scenario-body">
+        <div class="scenario-total-bar">
+          <div class="scenario-total-label">Total Budget Change</div>
+          <div class="scenario-total-val" id="scenarioTotalVal">0%</div>
+          <div class="scenario-total-warn" id="scenarioWarn">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            Budget not balanced
+          </div>
+        </div>
+        <div class="scenario-sliders" id="scenarioSliders"></div>
+        <div class="scenario-summary" id="scenarioSummary">
+          <div class="scenario-metric">
+            <div class="scenario-metric-label">Projected Extra Revenue</div>
+            <div class="scenario-metric-value pos" id="scn-rev">--</div>
+            <div class="scenario-metric-detail" id="scn-rev-delta"></div>
+          </div>
+          <div class="scenario-metric">
+            <div class="scenario-metric-label">Projected Avg Lift</div>
+            <div class="scenario-metric-value accent" id="scn-lift">--</div>
+            <div class="scenario-metric-detail" id="scn-lift-delta"></div>
+          </div>
+          <div class="scenario-metric">
+            <div class="scenario-metric-label">Best Performer</div>
+            <div class="scenario-metric-value" id="scn-best" style="font-size:13px">--</div>
+            <div class="scenario-metric-detail" id="scn-best-lift"></div>
+          </div>
+          <div class="scenario-metric">
+            <div class="scenario-metric-label">Efficiency Score</div>
+            <div class="scenario-metric-value blue" id="scn-eff">--</div>
+            <div class="scenario-metric-detail">projected vs. current</div>
+          </div>
+        </div>
+        <div class="scenario-chart-wrap">
+          <canvas id="chartScenario" height="200"></canvas>
+        </div>
+        <div class="scenario-actions">
+          <button class="scenario-reset" id="scenarioReset">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="vertical-align:-1px;margin-right:4px"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 102.13-9.36L1 10"/></svg>
+            Reset
+          </button>
+          <button class="scenario-apply" id="scenarioApply">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" style="vertical-align:-1px;margin-right:4px"><polyline points="20 6 9 17 4 12"/></svg>
+            Apply to Decision Panel
+          </button>
+          <div class="scenario-note">
+            <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="var(--tertiary)" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            Per ARTF spec, all changes require orchestrator approval before taking effect in the next bidding cycle.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="chat-section">
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div class="chat-header-title">LiftLine Assistant</div>
+          <div class="chat-header-tag">Guardrails Active</div>
+        </div>
+        <div class="chat-body" id="chat-messages"></div>
+        <div class="chat-typing" id="chat-typing">Analyzing...</div>
+        <div class="chat-suggestions" id="chatSuggestions">
+          <button class="chat-chip" data-q="How is this campaign performing?">How is it performing?</button>
+          <button class="chat-chip" data-q="What should I do with the budget?">Budget advice</button>
+          <button class="chat-chip" data-q="Compare all campaigns">Compare all</button>
+          <button class="chat-chip" data-q="How does the methodology work?">How it works</button>
+        </div>
+        <div class="chat-input-row">
+          <input type="text" class="chat-text" id="chat-input" placeholder="Ask about campaign performance, budget, or strategy...">
+          <button class="chat-mic" id="chat-mic-btn" aria-label="Voice input" title="Tap to speak"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="1" width="6" height="11" rx="3"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="23" x2="12" y2="17"/></svg></button>
+          <button class="chat-submit" id="chat-send-btn">Send</button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="right-col" id="rightCol">
+    <div class="rp">
+      <div class="rp-header">
+        <div class="rp-title">Decision Panel</div>
+        <div class="rp-desc">Review recommendation and submit your decision</div>
+      </div>
+      <div class="rp-body">
+        <div class="rp-step">
+          <div class="rp-step-label">1. Campaign</div>
+          <div class="field">
+            <div class="field-label">Selected <span class="val" id="rp-camp-id">--</span></div>
+            <select class="field-select" id="rp-camp-sel"></select>
+          </div>
+          <div class="row-2">
+            <div class="field">
+              <div class="field-label">Baseline <span class="val" id="rp-pre-val">90</span>d</div>
+              <input type="range" id="rp-pre" min="14" max="180" value="90">
+            </div>
+            <div class="field">
+              <div class="field-label">Test <span class="val" id="rp-post-val">60</span>d</div>
+              <input type="range" id="rp-post" min="7" max="120" value="60">
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">Metric</div>
+            <select class="field-select" id="rp-metric">
+              <option value="sale_amount_total" selected>Revenue</option>
+              <option value="nb_order">Orders</option>
+              <option value="conversion_rate">Conversion Rate</option>
+            </select>
+          </div>
+          <div class="field">
+            <div class="field-label">Confidence <span class="val" id="rp-ci-val">95%</span></div>
+            <input type="range" id="rp-ci" min="80" max="99" value="95">
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="rp-step">
+          <div class="rp-step-label">2. Covariates</div>
+          <div class="cov-list" id="cov-grid"></div>
+        </div>
+        <div class="divider"></div>
+        <div class="rp-step">
+          <div class="rp-step-label">3. Recommendation</div>
+          <div id="rec-card-wrap"></div>
+          <div class="field">
+            <div class="field-label">Budget adjustment</div>
+            <div style="display:flex;gap:8px;align-items:center">
+              <input type="number" class="field-input" id="rp-budget-adj" placeholder="+15" style="width:70px;text-align:center">
+              <span style="font-size:11px;color:var(--tertiary)">%</span>
+            </div>
+          </div>
+          <div class="field">
+            <div class="field-label">Notes</div>
+            <textarea class="field-input" id="rp-notes" rows="2" placeholder="Optional notes..." style="resize:vertical"></textarea>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <div class="rp-step">
+          <div class="rp-step-label">4. Submit</div>
+          <div style="font-size:11px;color:var(--tertiary);margin-bottom:8px">Decision logged and applied to next cycle.</div>
+          <div class="btn-row">
+            <button class="btn btn-ok" id="btn-approve">Approve</button>
+            <button class="btn btn-mod" id="btn-modify">Modify</button>
+            <button class="btn btn-no" id="btn-reject">Reject</button>
+          </div>
+          <div class="submit-msg" id="submit-msg"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+</div>
+</div>
+
+<div id="view-platform" class="view-panel" role="tabpanel">
+  <div class="ops-wrap">
+    <div class="ops-header">
+      <div>
+        <h1>Agent Operations Center</h1>
+        <p>LiftLine agent monitoring and checkpoint management</p>
+      </div>
+      <div class="chat-header-tag">All Guardrails Active</div>
+    </div>
+
+    <div class="kpi-row" id="ops-kpis">
+      <div class="kpi"><div class="kpi-label">Agent Uptime</div><div class="kpi-value accent">99.7%</div><div class="kpi-detail">No incidents</div></div>
+      <div class="kpi"><div class="kpi-label">Campaigns</div><div class="kpi-value pos" id="ops-camps">--</div><div class="kpi-detail">With impact estimates</div></div>
+      <div class="kpi"><div class="kpi-label">Total Extra Revenue</div><div class="kpi-value blue" id="ops-total-incr">--</div><div class="kpi-detail">Across all campaigns</div></div>
+      <div class="kpi"><div class="kpi-label">Pending</div><div class="kpi-value" style="color:var(--amber)" id="ops-pending">--</div><div class="kpi-detail">Requires review</div></div>
+    </div>
+
+    <div class="ops-grid">
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">Campaign Lift Summary</div>
+          <div class="ops-card-desc">Ranked by performance</div>
+          <table class="data-table" id="ops-summary-table">
+            <thead><tr><th>Campaign</th><th>Retailer</th><th>Lift</th><th>Confidence</th><th>Extra Revenue</th><th>Status</th></tr></thead>
+            <tbody id="ops-summary-body"></tbody>
+          </table>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Lift Distribution</div>
+          <div class="ops-card-desc">Cross-campaign comparison</div>
+          <canvas id="chartLiftDist" height="200"></canvas>
+        </div>
+      </div>
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">Agent Status</div>
+          <div class="stat-grid">
+            <div class="stat"><div class="v" style="color:var(--tertiary)">Disabled</div><div class="l">gRPC</div></div>
+            <div class="stat"><div class="v" style="color:var(--positive)">Active</div><div class="l">MCP</div></div>
+            <div class="stat"><div class="v">142ms</div><div class="l">Avg Response</div></div>
+            <div class="stat"><div class="v">0</div><div class="l">Blocked</div></div>
+          </div>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Pending Checkpoints</div>
+          <div class="ops-card-desc">Requires human approval</div>
+          <div id="ops-checkpoints"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-retailer" class="view-panel" role="tabpanel">
+  <div class="ops-wrap">
+    <div class="ops-header">
+      <div>
+        <h1>Asda Retail Media</h1>
+        <p>How brand campaigns are monetizing your media properties and delivering incremental results</p>
+      </div>
+      <div class="tb-status"><div class="status-dot"></div>Live Network</div>
+    </div>
+
+    <div class="kpi-row" id="ret-kpis">
+      <div class="kpi"><div class="kpi-label">Total Monetization</div><div class="kpi-value accent" id="ret-revenue">--</div><div class="kpi-detail">Incremental revenue from all brands</div></div>
+      <div class="kpi"><div class="kpi-label">Active Brand Campaigns</div><div class="kpi-value pos" id="ret-active">--</div><div class="kpi-detail">Running on Asda properties</div></div>
+      <div class="kpi"><div class="kpi-label">Avg Lift Delivered</div><div class="kpi-value accent" id="ret-avglift">--</div><div class="kpi-detail">Proven incrementality across brands</div></div>
+      <div class="kpi"><div class="kpi-label">Network Fill Rate</div><div class="kpi-value blue" id="ret-fill">87%</div><div class="kpi-detail">Ad slot utilization</div></div>
+    </div>
+
+    <div class="ops-grid">
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">Brand Campaign Performance</div>
+          <div class="ops-card-desc">How each brand is performing on Asda's media network and contributing to monetization</div>
+          <table class="data-table" id="ret-table">
+            <thead><tr><th>Brand Campaign</th><th>Category</th><th>Lift Delivered</th><th>Revenue Generated</th><th>Confidence</th><th>Network Value</th></tr></thead>
+            <tbody id="ret-table-body"></tbody>
+          </table>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Revenue by Category</div>
+          <div class="ops-card-desc">Incremental revenue contribution by product category</div>
+          <canvas id="chartRetCategory" height="220"></canvas>
+        </div>
+      </div>
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">Brand Revenue Share</div>
+          <div class="ops-card-desc">Each brand's contribution to Asda's total monetization</div>
+          <canvas id="chartRetShare" height="220"></canvas>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Network Health</div>
+          <div class="ops-card-desc">Key metrics for media network operations</div>
+          <div class="stat-grid" id="ret-health">
+            <div class="stat"><div class="v" style="color:var(--positive)">98.2%</div><div class="l">Viewability</div></div>
+            <div class="stat"><div class="v" style="color:var(--positive)">0.4s</div><div class="l">Avg Latency</div></div>
+            <div class="stat"><div class="v" style="color:var(--accent)">4.2x</div><div class="l">Avg ROAS</div></div>
+            <div class="stat"><div class="v" style="color:var(--blue)">12.8M</div><div class="l">Impressions / Day</div></div>
+          </div>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Network Insights</div>
+          <div class="ops-card-desc">Automated observations from the measurement pipeline</div>
+          <div id="ret-insights"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-mmm" class="view-panel" role="tabpanel">
+  <div class="ops-wrap">
+    <div class="ops-header">
+      <div>
+        <h1>MMM / Dual Measurement</h1>
+        <p>Media Mix Model alongside Bayesian Causal Impact for cross-validated attribution</p>
+      </div>
+      <div class="chat-header-tag">Dual Validated</div>
+    </div>
+
+    <div class="kpi-row" id="mmm-kpis">
+      <div class="kpi"><div class="kpi-label">Causal Lift (Bayesian)</div><div class="kpi-value pos" id="mmm-causal">--</div><div class="kpi-detail">Bayesian structural time-series</div></div>
+      <div class="kpi"><div class="kpi-label">MMM Attribution</div><div class="kpi-value accent" id="mmm-mmm">--</div><div class="kpi-detail">Media Mix Model estimate</div></div>
+      <div class="kpi"><div class="kpi-label">Convergence</div><div class="kpi-value blue" id="mmm-conv">--</div><div class="kpi-detail">Agreement between methods</div></div>
+      <div class="kpi"><div class="kpi-label">Confidence Band</div><div class="kpi-value" style="color:var(--amber)" id="mmm-band">--</div><div class="kpi-detail">Overlap of credible intervals</div></div>
+    </div>
+
+    <div class="ops-grid">
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">Dual Methodology Comparison</div>
+          <div class="ops-card-desc">Bayesian Causal Impact vs. Media Mix Model estimates per campaign</div>
+          <canvas id="chartDual" height="280"></canvas>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Channel Contribution (MMM)</div>
+          <div class="ops-card-desc">Estimated revenue contribution by marketing channel</div>
+          <canvas id="chartChannels" height="260"></canvas>
+        </div>
+      </div>
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">Cross-Method Validation</div>
+          <div class="ops-card-desc">Per-campaign agreement between causal and MMM estimates</div>
+          <table class="data-table" id="mmm-table">
+            <thead><tr><th>Campaign</th><th>Causal Lift</th><th>MMM Lift</th><th>Delta</th><th>Agreement</th></tr></thead>
+            <tbody id="mmm-table-body"></tbody>
+          </table>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Saturation Curves</div>
+          <div class="ops-card-desc">Diminishing returns analysis per channel</div>
+          <canvas id="chartSaturation" height="240"></canvas>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Methodology Notes</div>
+          <div class="ops-card-desc">How dual measurement strengthens confidence</div>
+          <div id="mmm-notes" style="font-size:12px;color:var(--secondary);line-height:1.7">
+            <p style="margin-bottom:10px"><strong style="color:var(--text)">Bayesian Causal Impact</strong> uses structural time-series to build a counterfactual (what would have happened without the campaign), controlling for seasonality, weather, CCI, and category trends. This provides campaign-level incrementality.</p>
+            <p style="margin-bottom:10px"><strong style="color:var(--text)">Media Mix Model</strong> uses regression across channels (display, sponsored products, CTV, social, search) to decompose total revenue into channel contributions with diminishing-returns (Hill) saturation curves.</p>
+            <p><strong style="color:var(--text)">Dual Validation</strong> cross-references both methods. When they converge within 3pp, confidence is highest. Divergence flags model misspecification or confounders requiring investigation.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-container" class="view-panel" role="tabpanel">
+  <div class="ops-wrap">
+    <div class="ops-header">
+      <div>
+        <h1>ARTF Agent Container</h1>
+        <p>IAB Tech Lab Agentic Real-Time Framework container architecture and measurement pipeline</p>
+      </div>
+      <div class="chat-header-tag">ARTF v1.0 Compliant</div>
+    </div>
+
+    <div class="kpi-row">
+      <div class="kpi"><div class="kpi-label">Container Status</div><div class="kpi-value pos">Running</div><div class="kpi-detail">OCI-compliant sidecar</div></div>
+      <div class="kpi"><div class="kpi-label">Agent Uptime</div><div class="kpi-value accent">99.7%</div><div class="kpi-detail">Last 30 days</div></div>
+      <div class="kpi"><div class="kpi-label">MCP Endpoint</div><div class="kpi-value pos">Active</div><div class="kpi-detail">Model Context Protocol</div></div>
+      <div class="kpi"><div class="kpi-label">Privacy Mode</div><div class="kpi-value blue">Enforced</div><div class="kpi-detail">No PII leaves container</div></div>
+    </div>
+
+    <div class="ops-grid">
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">Container Architecture</div>
+          <div class="ops-card-desc">LiftLine agent deployed as ARTF-compliant sidecar</div>
+          <div id="container-diagram" style="padding:20px 0"></div>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Agent Lifecycle</div>
+          <div class="ops-card-desc">Processing pipeline stages and current state</div>
+          <div id="container-pipeline"></div>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Mutation Log</div>
+          <div class="ops-card-desc">Recent agent mutations submitted for orchestrator approval</div>
+          <table class="data-table" id="container-mutations">
+            <thead><tr><th>Time</th><th>Campaign</th><th>Intent</th><th>Evidence</th><th>Status</th></tr></thead>
+            <tbody id="container-mutations-body"></tbody>
+          </table>
+        </div>
+      </div>
+      <div>
+        <div class="ops-card">
+          <div class="ops-card-title">ARTF Compliance Matrix</div>
+          <div class="ops-card-desc">Conformance with IAB Tech Lab ARTF v1.0 specification</div>
+          <table class="data-table" id="container-compliance">
+            <thead><tr><th>Requirement</th><th>Implementation</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr><td>Agent Container</td><td>OCI sidecar with resource isolation</td><td class="pos">Compliant</td></tr>
+              <tr><td>Intent Declaration</td><td>ADJUST_DEAL_FLOOR, BID_SHADE</td><td class="pos">Compliant</td></tr>
+              <tr><td>Orchestrator Approval</td><td>Human-in-the-loop decision panel</td><td class="pos">Compliant</td></tr>
+              <tr><td>Lifecycle Binding</td><td>DSP_BID_RESPONSE stage</td><td class="pos">Compliant</td></tr>
+              <tr><td>MCP Protocol</td><td>/mcp endpoint active</td><td class="pos">Compliant</td></tr>
+              <tr><td>OpenRTB 2.6</td><td>Bid request/response compatible</td><td class="pos">Compliant</td></tr>
+              <tr><td>Transparency Log</td><td>All mutations logged with evidence</td><td class="pos">Compliant</td></tr>
+              <tr><td>Privacy Boundary</td><td>No PII egress; aggregate-only outputs</td><td class="pos">Compliant</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Measurement Configuration</div>
+          <div class="ops-card-desc">Active measurement pipeline parameters</div>
+          <div class="stat-grid">
+            <div class="stat"><div class="v" style="color:var(--accent)">Bayesian</div><div class="l">Model Type</div></div>
+            <div class="stat"><div class="v">95%</div><div class="l">CI Width</div></div>
+            <div class="stat"><div class="v" style="color:var(--positive)">90d</div><div class="l">Pre-Period</div></div>
+            <div class="stat"><div class="v" style="color:var(--blue)">6</div><div class="l">Covariates</div></div>
+          </div>
+          <div style="margin-top:14px">
+            <div class="section-label">Active Covariates</div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px" id="container-covariates"></div>
+          </div>
+        </div>
+        <div class="ops-card" style="margin-top:16px">
+          <div class="ops-card-title">Container Resources</div>
+          <div class="ops-card-desc">Runtime resource utilization</div>
+          <div class="stat-grid">
+            <div class="stat"><div class="v" style="color:var(--positive)">128MB</div><div class="l">Memory</div></div>
+            <div class="stat"><div class="v">0.5 vCPU</div><div class="l">Compute</div></div>
+            <div class="stat"><div class="v" style="color:var(--positive)">142ms</div><div class="l">Avg Latency</div></div>
+            <div class="stat"><div class="v" style="color:var(--blue)">TLS 1.3</div><div class="l">Transport</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="view-guide" class="view-panel" role="tabpanel">
+  <div class="guide-wrap">
+    <div class="guide-hero">
+      <div class="guide-hero-title">LiftLine Platform Guide</div>
+      <div class="guide-hero-sub">A walkthrough of every section of the LiftLine dashboard. Learn what each view measures, why it matters, and how to use it to make better advertising decisions.</div>
+    </div>
+
+    <div class="guide-toc" id="guide-toc">
+      <a class="guide-toc-item" href="#gs-overview">
+        <div class="guide-toc-num">Section 1</div>
+        <div class="guide-toc-label">What is LiftLine?</div>
+        <div class="guide-toc-desc">Platform overview and how it fits into retail media</div>
+      </a>
+      <a class="guide-toc-item" href="#gs-brand">
+        <div class="guide-toc-num">Section 2</div>
+        <div class="guide-toc-label">Brand Dashboard</div>
+        <div class="guide-toc-desc">Campaign-level causal impact analysis</div>
+      </a>
+      <a class="guide-toc-item" href="#gs-retailer">
+        <div class="guide-toc-num">Section 3</div>
+        <div class="guide-toc-label">Retailers View</div>
+        <div class="guide-toc-desc">Publisher-side media network performance</div>
+      </a>
+      <a class="guide-toc-item" href="#gs-mmm">
+        <div class="guide-toc-num">Section 4</div>
+        <div class="guide-toc-label">MMM / Dual Model</div>
+        <div class="guide-toc-desc">Cross-validated measurement methodology</div>
+      </a>
+      <a class="guide-toc-item" href="#gs-container">
+        <div class="guide-toc-num">Section 5</div>
+        <div class="guide-toc-label">ARTF Container</div>
+        <div class="guide-toc-desc">Agent architecture and compliance</div>
+      </a>
+      <a class="guide-toc-item" href="#gs-platform">
+        <div class="guide-toc-num">Section 6</div>
+        <div class="guide-toc-label">Platform Internal</div>
+        <div class="guide-toc-desc">Operations center and agent monitoring</div>
+      </a>
+      <a class="guide-toc-item" href="#gs-glossary">
+        <div class="guide-toc-num">Section 7</div>
+        <div class="guide-toc-label">Key Concepts</div>
+        <div class="guide-toc-desc">Glossary of terms used throughout the platform</div>
+      </a>
+    </div>
+
+    <div class="guide-section" id="gs-overview">
+      <div class="guide-section-header">
+        <div class="guide-section-num">1</div>
+        <div class="guide-section-title">What is LiftLine?</div>
+        <div class="guide-section-tag">Overview</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>The Platform</div>
+        <div class="guide-card-body">
+          <strong>LiftLine powered by Platform</strong> is an agentic advertising measurement platform that answers the most important question in retail media: <span class="highlight">"Did my campaign actually cause additional revenue, or would it have happened anyway?"</span>
+          <br><br>
+          It uses <strong>Bayesian Causal Impact</strong> analysis to build a statistical counterfactual (what would have happened without the campaign), then measures the gap between that prediction and actual results. This gap is your <strong>true incremental lift</strong>.
+        </div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>ARTF Compliance</div>
+        <div class="guide-card-body">
+          LiftLine is built on the <strong>Agentic Real-Time Framework (ARTF)</strong> from IAB Tech Lab. This means it operates as a compliant agent container that:
+          <ul>
+            <li>Deploys as an <strong>OCI-compliant sidecar</strong> into DSP or Retail Media infrastructure</li>
+            <li>Declares its <strong>intent</strong> before taking any action (e.g., adjusting deal floors or bid shading)</li>
+            <li>Requires <strong>human approval</strong> for all changes via the orchestrator interface</li>
+            <li>Exposes results through the <strong>MCP (Model Context Protocol)</strong> for LLM-driven orchestration</li>
+          </ul>
+        </div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>How It Works</div>
+        <div class="guide-card-body">
+          <div class="guide-flow">
+            <div class="guide-flow-step">Data Ingestion<br><span style="font-weight:400;color:var(--secondary)">A/B test facts</span></div>
+            <div class="guide-flow-arrow">&rarr;</div>
+            <div class="guide-flow-step">Enrichment<br><span style="font-weight:400;color:var(--secondary)">Weather, CCI, Trends</span></div>
+            <div class="guide-flow-arrow">&rarr;</div>
+            <div class="guide-flow-step">Causal Model<br><span style="font-weight:400;color:var(--secondary)">Bayesian estimation</span></div>
+            <div class="guide-flow-arrow">&rarr;</div>
+            <div class="guide-flow-step">Recommendation<br><span style="font-weight:400;color:var(--secondary)">Budget action</span></div>
+            <div class="guide-flow-arrow">&rarr;</div>
+            <div class="guide-flow-step" style="border-color:var(--accent)">Your Decision<br><span style="font-weight:400;color:var(--secondary)">Approve / Reject</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section" id="gs-brand">
+      <div class="guide-section-header">
+        <div class="guide-section-num">2</div>
+        <div class="guide-section-title">Brand Dashboard</div>
+        <div class="guide-section-tag">Tab 1</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><line x1="3" y1="9" x2="21" y2="9"/></svg>Purpose</div>
+        <div class="guide-card-body">
+          The Brand Dashboard is the <strong>advertiser's primary view</strong>. It shows how each campaign is performing at the individual level, with detailed causal analysis. This is where brand managers and media buyers spend most of their time.
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Agent Activity Panel</div>
+          <div class="guide-card-body">
+            The left sidebar shows <strong>four AI agents</strong> working behind the scenes:
+            <ul>
+              <li><strong>Data Agent</strong> &mdash; Ingests campaign data from the <code>fact_ab_test_daily</code> table with external enrichment signals</li>
+              <li><strong>Causal Agent</strong> &mdash; Fits the Bayesian model, calculates counterfactuals, confidence intervals, and lift estimates</li>
+              <li><strong>Policy Agent</strong> &mdash; Generates budget recommendations based on measured lift</li>
+              <li><strong>Guardrail Agent</strong> &mdash; Monitors cost controls (CPA, ROAS thresholds) to prevent overspending</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Campaign Selector</div>
+          <div class="guide-card-body">
+            Below the agents, you'll find a <strong>campaign card</strong> for the Mars Chocolate Easter Campaign at Asda. The card shows:
+            <ul>
+              <li>Campaign name and category</li>
+              <li>Measured lift percentage (green = positive, red = negative)</li>
+              <li>Click any card to load that campaign's full analysis in the center panel</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="guide-card" style="margin-top:12px">
+        <div class="guide-card-title">KPI Strip</div>
+        <div class="guide-card-body">
+          Four key metrics for the selected campaign:
+          <ul>
+            <li><strong>Extra Revenue</strong> &mdash; The total additional revenue directly attributable to this campaign, measured against the statistical counterfactual. This is money that would <em>not</em> have been earned without the campaign.</li>
+            <li><strong>Revenue Lift</strong> &mdash; The percentage increase vs. the predicted baseline. A +15% lift means the campaign generated 15% more revenue than expected.</li>
+            <li><strong>Avg Daily Impact</strong> &mdash; Extra revenue per day during the test period. Useful for understanding the daily run rate of impact.</li>
+            <li><strong>Confidence</strong> &mdash; The statistical probability that the measured lift is real (not noise). Above 80% is strong; above 95% is very strong.</li>
+          </ul>
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Revenue: Actual vs. Counterfactual</div>
+          <div class="guide-card-body">
+            The main time-series chart shows:
+            <ul>
+              <li><strong>Orange line</strong> &mdash; Actual revenue (what really happened)</li>
+              <li><strong>Blue dashed line</strong> &mdash; Counterfactual (what the model predicts would have happened without the campaign)</li>
+              <li><strong>Blue shaded band</strong> &mdash; 95% confidence interval around the counterfactual</li>
+              <li><strong>Vertical line</strong> &mdash; Marks when the A/B test started. The gap after this line is your incremental lift.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Pointwise &amp; Cumulative Charts</div>
+          <div class="guide-card-body">
+            <ul>
+              <li><strong>Daily Pointwise Effect</strong> &mdash; Bar chart showing the extra revenue generated each individual day. Green bars = positive impact days, red = negative.</li>
+              <li><strong>Cumulative Extra Revenue</strong> &mdash; Running total of all incremental revenue since the test started. An upward trend confirms sustained impact.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+      <div class="guide-grid" style="margin-top:12px">
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">External Factors</div>
+          <div class="guide-card-body">
+            Three mini-charts showing external signals the model controls for:
+            <ul>
+              <li><strong>Temperature &amp; Rainfall</strong> &mdash; Weather affects shopping behavior. The model isolates the campaign effect from weather patterns.</li>
+              <li><strong>Consumer Confidence Index (CCI)</strong> &mdash; Macro-economic sentiment. A rising CCI can lift all spending regardless of campaigns.</li>
+              <li><strong>Category Demand (Google Trends)</strong> &mdash; Search interest for the product category. Spikes here might inflate revenue without campaign credit.</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Decision Panel &amp; Chat</div>
+          <div class="guide-card-body">
+            <ul>
+              <li><strong>Decision Panel</strong> (right sidebar) &mdash; The ARTF orchestrator interface where you review the AI's recommendation, adjust budget percentage, add notes, and submit your decision (Approve / Modify / Reject). Covariates can be toggled on/off to see how they affect the model.</li>
+              <li><strong>LiftLine Assistant</strong> (bottom) &mdash; Conversational interface. Ask about campaign performance, budget strategy, comparisons, or methodology. The assistant responds with data-aware answers from real campaign metrics.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section" id="gs-retailer">
+      <div class="guide-section-header">
+        <div class="guide-section-num">3</div>
+        <div class="guide-section-title">Retailers View</div>
+        <div class="guide-section-tag">Tab 2</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>Purpose</div>
+        <div class="guide-card-body">
+          The Retailers View flips the perspective from advertiser to <strong>publisher/retailer</strong>. As Asda's retail media network, this tab shows how the 6 CPG brand campaigns are performing <em>on your properties</em> and the incremental value your network is generating.
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">KPIs</div>
+          <div class="guide-card-body">
+            <ul>
+              <li><strong>Media Network Revenue</strong> &mdash; Total incremental revenue generated across all campaigns on your network</li>
+              <li><strong>Active Campaigns</strong> &mdash; Number of brand campaigns currently running on your properties</li>
+              <li><strong>Avg Lift Delivered</strong> &mdash; Average lift percentage you're delivering to advertisers</li>
+              <li><strong>Network Fill Rate</strong> &mdash; Percentage of available ad slots that are filled with campaigns</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Charts &amp; Tables</div>
+          <div class="guide-card-body">
+            <ul>
+              <li><strong>Campaign Performance Table</strong> &mdash; Ranked list of all brand campaigns with lift, revenue, confidence, and your network's value (revenue share)</li>
+              <li><strong>Revenue by Category</strong> &mdash; Bar chart showing which product categories generate the most incremental revenue</li>
+              <li><strong>Brand Revenue Share</strong> &mdash; Doughnut chart showing each brand's contribution to Asda's total monetization</li>
+              <li><strong>Network Insights</strong> &mdash; Automated observations highlighting top performers, underperformers, and capacity opportunities</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section" id="gs-mmm">
+      <div class="guide-section-header">
+        <div class="guide-section-num">4</div>
+        <div class="guide-section-title">MMM / Dual Model</div>
+        <div class="guide-section-tag">Tab 3</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/></svg>Purpose</div>
+        <div class="guide-card-body">
+          This tab provides <strong>dual measurement validation</strong> by comparing two independent methodologies:
+          <ul>
+            <li><strong>Bayesian Causal Impact</strong> &mdash; The campaign-level A/B test analysis used in the Brand Dashboard</li>
+            <li><strong>Media Mix Model (MMM)</strong> &mdash; A regression-based model that decomposes total revenue across marketing channels</li>
+          </ul>
+          When both methods agree, confidence is highest. When they diverge, it flags potential model misspecification or confounders requiring investigation.
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Dual Methodology Chart</div>
+          <div class="guide-card-body">
+            Grouped bar chart comparing the Causal Impact lift estimate (orange) against the MMM estimate (blue) for each campaign. Close bars = strong agreement between methods.
+          </div>
+        </div>
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Channel Contribution</div>
+          <div class="guide-card-body">
+            Doughnut chart showing how the MMM allocates revenue contribution across channels: Display, Sponsored Products, CTV, Social, Search, and Email.
+          </div>
+        </div>
+      </div>
+      <div class="guide-grid" style="margin-top:12px">
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Cross-Method Validation Table</div>
+          <div class="guide-card-body">
+            Per-campaign comparison with the delta (difference in percentage points) and agreement rating:
+            <ul>
+              <li><strong>Strong</strong> (green) &mdash; Methods agree within 3pp</li>
+              <li><strong>Moderate</strong> &mdash; 3-6pp difference</li>
+              <li><strong>Weak</strong> (red) &mdash; More than 6pp divergence, requires investigation</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Saturation Curves</div>
+          <div class="guide-card-body">
+            Line chart showing <strong>diminishing returns</strong> per channel. As budget allocation increases, the response curve flattens. This helps identify the optimal spend point where each additional dollar has less impact. Steeper initial curves mean the channel is more efficient at lower spend levels.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section" id="gs-container">
+      <div class="guide-section-header">
+        <div class="guide-section-num">5</div>
+        <div class="guide-section-title">ARTF Container</div>
+        <div class="guide-section-tag">Tab 4</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>Purpose</div>
+        <div class="guide-card-body">
+          The ARTF Container tab provides a <strong>technical view</strong> of how LiftLine operates as an IAB Tech Lab compliant agent container. This is primarily for technical stakeholders, platform engineers, and compliance reviewers.
+        </div>
+      </div>
+      <div class="guide-grid">
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Architecture Diagram</div>
+          <div class="guide-card-body">
+            Four-layer visualization showing how the system is structured:
+            <ul>
+              <li><strong>Layer 1: DSP / Retail Media Platform</strong> &mdash; The host environment where bid requests, ad serving, and reporting happen</li>
+              <li><strong>Layer 2: ARTF Agent Container</strong> &mdash; LiftLine's four agents (Data, Causal, Policy, Guardrail) running inside the OCI container</li>
+              <li><strong>Layer 3: Measurement Pipeline</strong> &mdash; Data flow from raw facts through enrichment, modeling, and cross-checking</li>
+              <li><strong>Layer 4: Orchestrator Interface</strong> &mdash; Intent declarations, mutation proposals, and the human approval workflow</li>
+            </ul>
+          </div>
+        </div>
+        <div class="guide-card" style="margin-bottom:0">
+          <div class="guide-card-title">Compliance &amp; Mutations</div>
+          <div class="guide-card-body">
+            <ul>
+              <li><strong>Compliance Matrix</strong> &mdash; Shows conformance with 8 ARTF v1.0 requirements (Agent Container, Intent Declaration, Orchestrator Approval, Lifecycle Binding, MCP Protocol, OpenRTB 2.6, Transparency Log, Privacy Boundary)</li>
+              <li><strong>Mutation Log</strong> &mdash; Every proposed change the agent wants to make (e.g., adjusting deal floor prices) with the causal evidence supporting it and its approval status</li>
+              <li><strong>Pipeline Stages</strong> &mdash; The 6-step processing lifecycle from data ingestion through human approval</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section" id="gs-platform">
+      <div class="guide-section-header">
+        <div class="guide-section-num">6</div>
+        <div class="guide-section-title">Platform Internal</div>
+        <div class="guide-section-tag">Tab 5</div>
+      </div>
+      <div class="guide-card">
+        <div class="guide-card-title"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>Purpose</div>
+        <div class="guide-card-body">
+          The Platform Internal tab is the <strong>Agent Operations Center</strong> &mdash; a monitoring dashboard for the LiftLine agent system itself. It provides a cross-campaign overview and pending checkpoint management for internal teams.
+          <ul>
+            <li><strong>Campaign Lift Summary</strong> &mdash; Table ranking all campaigns by performance with lift, confidence, extra revenue, and status</li>
+            <li><strong>Lift Distribution</strong> &mdash; Horizontal bar chart comparing lift across all campaigns at a glance</li>
+            <li><strong>Agent Status</strong> &mdash; gRPC/MCP connection health, response times, and blocked request count</li>
+            <li><strong>Pending Checkpoints</strong> &mdash; Budget increase proposals awaiting human approval, with one-click approve/reject</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="guide-section" id="gs-glossary">
+      <div class="guide-section-header">
+        <div class="guide-section-num">7</div>
+        <div class="guide-section-title">Key Concepts</div>
+        <div class="guide-section-tag">Glossary</div>
+      </div>
+      <div class="guide-grid">
+        <div>
+          <div class="guide-term">
+            <div class="guide-term-name">Incremental Lift</div>
+            <div class="guide-term-def">The additional revenue caused by a campaign that would not have occurred organically. Measured as the gap between actual revenue and the counterfactual prediction.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Counterfactual</div>
+            <div class="guide-term-def">A statistical prediction of what would have happened without the campaign. Built using pre-period data and external signals (weather, CCI, trends).</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Confidence Interval (CI)</div>
+            <div class="guide-term-def">The range within which the true counterfactual is likely to fall. A 95% CI means there is a 95% probability the true value lies within this band.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Bayesian Causal Impact</div>
+            <div class="guide-term-def">A method using Bayesian structural time-series models to infer causation from observational data. Controls for seasonality, trends, and external factors.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Pre-Period / Post-Period</div>
+            <div class="guide-term-def">Pre-period is the baseline window before the campaign starts (typically 90 days). Post-period is the active test window (typically 60 days). The model trains on pre-period to predict post-period counterfactual.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Covariates</div>
+            <div class="guide-term-def">External variables (temperature, CCI, Google Trends, holidays) included in the model to control for factors that might influence revenue independently of the campaign.</div>
+          </div>
+        </div>
+        <div>
+          <div class="guide-term">
+            <div class="guide-term-name">Media Mix Model (MMM)</div>
+            <div class="guide-term-def">A regression-based approach that decomposes total revenue across multiple marketing channels to estimate each channel's contribution and diminishing returns.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Saturation Curve</div>
+            <div class="guide-term-def">A curve showing how the response (revenue) diminishes as spend on a channel increases. Helps find the optimal budget allocation before returns flatten.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">ARTF (Agentic Real-Time Framework)</div>
+            <div class="guide-term-def">IAB Tech Lab standard for deploying AI agents in programmatic advertising. Defines containers, intent declarations, lifecycle stages, and orchestrator approval workflows.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Agent Container</div>
+            <div class="guide-term-def">An OCI-compliant isolated runtime environment where AI agents execute. Ensures resource isolation, security boundaries, and auditable behavior per ARTF spec.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">MCP (Model Context Protocol)</div>
+            <div class="guide-term-def">A protocol for exposing model results to LLM-driven orchestration systems. Enables AI assistants to query campaign data and measurement results.</div>
+          </div>
+          <div class="guide-term">
+            <div class="guide-term-name">Mutation</div>
+            <div class="guide-term-def">A proposed change by the agent (e.g., adjust deal floor, bid shade). Every mutation must include causal evidence and requires orchestrator (human) approval before taking effect.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<button class="fab" id="fab" aria-label="Open decision panel"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>Decide</button>
+
+<script>
+var DATA=null,activeIdx=0,charts={};
+var C={accent:'#FE5000',green:'#34d399',red:'#f87171',blue:'#60a5fa',amber:'#fbbf24',purple:'#a78bfa',grid:'rgba(42,42,58,.4)'};
+var tick={color:'#8e8ea0',font:{size:10}};
+
+function fmt(n,cur){return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'GBP',maximumFractionDigits:0}).format(n)}
+function pct(n){return(n>=0?'+':'')+n.toFixed(1)+'%'}
+function prob(p){return(p*100).toFixed(0)+'%'}
+function cTick(camp){return function(v){return new Intl.NumberFormat('en-GB',{style:'currency',currency:campCur(camp),notation:'compact',maximumFractionDigits:1}).format(v)}}
+function kill(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+function split(camp){return{pre:camp.rows.filter(function(r){return r.data_source==='pre_ab'}),post:camp.rows.filter(function(r){return r.data_source==='ab_test'})}}
+
+document.getElementById('closeArtfModal').onclick=function(){document.getElementById('artfModal').classList.remove('open')};
+document.getElementById('openArtfModal').onclick=function(){document.getElementById('artfModal').classList.add('open')};
+document.getElementById('openArtfModal').onkeypress=function(e){if(e.key==='Enter')document.getElementById('artfModal').classList.add('open')};
+
+var artfOpen=false;
+document.getElementById('artfBox').onclick=function(){
+  artfOpen=!artfOpen;
+  document.getElementById('artfBody').style.display=artfOpen?'':'none';
+  document.getElementById('artfToggle').textContent=artfOpen?'Hide details':'Show details';
+};
+
+['brand','retailer','mmm','container','platform'].forEach(function(v){
+  var el=document.getElementById('tab-'+v);
+  el.onclick=function(){switchView(v)};
+  el.onkeypress=function(e){if(e.key==='Enter')switchView(v)};
+});
+document.getElementById('tab-guide').onclick=function(){switchView('guide')};
+
+function switchView(v){
+  document.querySelectorAll('.view-tab').forEach(function(t){t.classList.remove('active');t.setAttribute('aria-selected','false')});
+  document.getElementById('tab-guide').classList.remove('active');
+  document.querySelectorAll('.view-panel').forEach(function(p){p.classList.remove('active')});
+  if(v==='guide'){
+    document.getElementById('tab-guide').classList.add('active');
+  }else{
+    document.getElementById('tab-'+v).classList.add('active');
+    document.getElementById('tab-'+v).setAttribute('aria-selected','true');
+  }
+  document.getElementById('view-'+v).classList.add('active');
+  if(v==='platform'&&DATA)buildOpsView();
+  if(v==='retailer'&&DATA)buildRetailerView();
+  if(v==='mmm'&&DATA)buildMMMView();
+  if(v==='container'&&DATA)buildContainerView();
+  try{var u=new URL(window.location);u.searchParams.set('view',v);history.replaceState(null,'',u)}catch(e){}
+}
+
+document.getElementById('rp-pre').oninput=function(){document.getElementById('rp-pre-val').textContent=this.value};
+document.getElementById('rp-post').oninput=function(){document.getElementById('rp-post-val').textContent=this.value};
+document.getElementById('rp-ci').oninput=function(){document.getElementById('rp-ci-val').textContent=this.value+'%'};
+document.getElementById('rp-camp-sel').onchange=function(){selectCampaign(this.value)};
+document.getElementById('btn-approve').onclick=function(){submit('approve')};
+document.getElementById('btn-modify').onclick=function(){submit('modify')};
+document.getElementById('btn-reject').onclick=function(){submit('reject')};
+document.getElementById('fab').onclick=function(){document.getElementById('rightCol').classList.toggle('mob-open')};
+document.getElementById('chat-input').onkeypress=function(e){if(e.key==='Enter')sendChat()};
+document.getElementById('chat-send-btn').onclick=sendChat;
+
+document.getElementById('complianceDismiss').onclick=function(){
+  document.getElementById('complianceStrip').classList.add('collapsed');
+  try{sessionStorage.setItem('liftline_compliance_dismissed','1')}catch(e){}
+};
+try{if(sessionStorage.getItem('liftline_compliance_dismissed')==='1'){
+  document.getElementById('complianceStrip').classList.add('collapsed');
+}}catch(e){}
+
+document.querySelectorAll('.chat-chip').forEach(function(chip){
+  chip.onclick=function(){
+    document.getElementById('chat-input').value=chip.getAttribute('data-q');
+    sendChat();
+    document.getElementById('chatSuggestions').style.display='none';
+  };
+});
+
+document.getElementById('guideHintClose').onclick=function(e){
+  e.stopPropagation();
+  document.getElementById('guideHint').style.display='none';
+  try{sessionStorage.setItem('liftline_guide_dismissed','1')}catch(e){}
+};
+document.getElementById('guideHint').onclick=function(){
+  document.getElementById('guideHint').style.display='none';
+  try{sessionStorage.setItem('liftline_guide_dismissed','1')}catch(e){}
+  switchView('guide');
+};
+
+var SR=window.SpeechRecognition||window.webkitSpeechRecognition,mic=document.getElementById('chat-mic-btn'),rec=null,listening=false;
+if(SR){rec=new SR();rec.continuous=false;rec.interimResults=true;rec.lang='en-US';
+  rec.onstart=function(){listening=true;mic.classList.add('listening');document.getElementById('chat-input').placeholder='Listening...'};
+  rec.onresult=function(e){var t='';for(var i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;document.getElementById('chat-input').value=t;if(e.results[e.results.length-1].isFinal){stopMic();setTimeout(sendChat,200)}};
+  rec.onerror=function(e){stopMic();if(e.error!=='aborted')document.getElementById('chat-input').placeholder='Voice not detected. Try typing.';setTimeout(function(){document.getElementById('chat-input').placeholder='Ask about campaign performance, budget, or strategy...'},3000)};
+  rec.onend=function(){stopMic()};
+  mic.onclick=function(){if(listening)rec.stop();else try{rec.start()}catch(e){}};
+}else{mic.classList.add('unsupported')}
+function stopMic(){listening=false;mic.classList.remove('listening');document.getElementById('chat-input').placeholder='Ask about campaign performance, budget, or strategy...'}
+
+var VALID_VIEWS={brand:1,retailer:1,mmm:1,container:1,platform:1,guide:1};
+var urlParams=new URLSearchParams(window.location.search);
+var urlView=urlParams.get('view');
+if(urlView&&!VALID_VIEWS[urlView])urlView=null;
+var savedRole=null;
+try{savedRole=sessionStorage.getItem('liftline_role');if(savedRole&&!VALID_VIEWS[savedRole])savedRole=null}catch(e){}
+
+function closeWelcome(view){
+  var wo=document.getElementById('welcomeOverlay');
+  wo.style.opacity='0';wo.style.transition='opacity .3s';
+  setTimeout(function(){wo.style.display='none'},300);
+  try{sessionStorage.setItem('liftline_role',view)}catch(e){}
+  switchView(view);
+}
+
+document.querySelectorAll('.welcome-role').forEach(function(el){
+  el.onclick=function(){closeWelcome(el.getAttribute('data-role'))};
+  el.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();closeWelcome(el.getAttribute('data-role'))}};
+});
+document.getElementById('welcomeSkip').onclick=function(){closeWelcome('brand')};
+
+fetch('/static/causal_impact_data.json')
+  .then(function(r){if(!r.ok)throw new Error(r.status);return r.json()})
+  .then(function(d){
+    DATA=d;buildHero();buildSidebar();buildRPSel();buildCovs();buildScenario();initChat();selectCampaign(0);
+    var ld=document.getElementById('loader');ld.classList.add('fade-out');setTimeout(function(){ld.style.display='none'},300);
+    if(urlView){
+      switchView(urlView);
+    }else if(savedRole){
+      switchView(savedRole);
+      try{if(!sessionStorage.getItem('liftline_guide_dismissed'))document.getElementById('guideHint').style.display=''}catch(e){}
+    }else{
+      document.getElementById('welcomeOverlay').classList.add('open');
+    }
+  })
+  .catch(function(){var ld=document.getElementById('loader');ld.innerHTML='';var e=document.createElement('div');e.style.cssText='color:var(--negative);font-size:14px';e.textContent='Unable to load data. Please refresh.';ld.appendChild(e)});
+
+function buildHero(){
+  var mars=DATA.campaigns[0];
+  var s=mars.causal_impact_summary;
+  document.getElementById('hkpi-camps').textContent='1';
+  document.getElementById('hkpi-positive').textContent=s.pct_lift>2?'Positive':'Neutral';
+  document.getElementById('hkpi-positive').style.color=s.pct_lift>2?'var(--positive)':'var(--secondary)';
+  document.getElementById('hkpi-avg').textContent=pct(s.pct_lift);
+}
+
+function buildSidebar(){
+  var list=document.getElementById('camp-list');list.textContent='';
+  var c=DATA.campaigns[0];
+  var s=c.causal_impact_summary,cls=s.pct_lift>2?'pos':(s.pct_lift<-2?'neg':'neu');
+  var el=document.createElement('div');el.className='camp-card active';el.tabIndex=0;
+  var n=document.createElement('div');n.className='camp-name';n.textContent=c.meta.campaign_name;el.appendChild(n);
+  var m=document.createElement('div');m.className='camp-meta';m.textContent=c.meta.category+' \u00B7 '+c.meta.retailer+' \u00B7 '+c.meta.country;el.appendChild(m);
+  var l=document.createElement('div');l.className='camp-lift '+cls;
+  l.textContent=pct(s.pct_lift);
+  var sp=document.createElement('span');sp.className='camp-lift-label';sp.textContent=' lift';l.appendChild(sp);el.appendChild(l);
+  list.appendChild(el);
+}
+
+function buildRPSel(){
+  var sel=document.getElementById('rp-camp-sel');sel.textContent='';
+  DATA.campaigns.forEach(function(c,i){var o=document.createElement('option');o.value=i;o.textContent=c.meta.campaign_name;sel.appendChild(o)});
+}
+
+function buildCovs(){
+  var covs=[{id:'cov-temp',label:'Temperature',on:true},{id:'cov-cci',label:'Consumer Confidence',on:true},
+    {id:'cov-trends',label:'Category Demand',on:true},{id:'cov-hol',label:'Holiday Calendar',on:true},
+    {id:'cov-rsy',label:'Retail Sales Growth',on:false},{id:'cov-precip',label:'Rainfall',on:false}];
+  var g=document.getElementById('cov-grid');g.textContent='';
+  covs.forEach(function(c){
+    var d=document.createElement('div');d.className='cov'+(c.on?' on':'');
+    var cb=document.createElement('input');cb.type='checkbox';cb.id=c.id;cb.checked=c.on;
+    var lb=document.createElement('label');lb.setAttribute('for',c.id);lb.textContent=c.label;
+    d.appendChild(cb);d.appendChild(lb);
+    cb.onchange=function(){d.classList.toggle('on',cb.checked)};
+    g.appendChild(d);
+  });
+}
+
+var scenarioState=[];
+function buildScenario(){
+  var wrap=document.getElementById('scenarioSliders');wrap.textContent='';
+  scenarioState=[];
+  DATA.campaigns.forEach(function(c,i){
+    var s=c.causal_impact_summary;
+    var cur=campCur(c);
+    scenarioState.push({idx:i,name:c.meta.campaign_name,category:c.meta.category,
+      baseRev:s.total_incremental,baseLift:s.pct_lift,prob:s.prob_positive_effect,
+      cur:cur,adj:0});
+    var row=document.createElement('div');row.className='scenario-slider-row';
+    var nm=document.createElement('div');nm.className='scenario-camp-name';
+    nm.textContent=c.meta.campaign_name;
+    var sub=document.createElement('span');sub.className='scenario-camp-sub';
+    sub.textContent=c.meta.category+' \u00B7 '+pct(s.pct_lift)+' lift';
+    nm.appendChild(sub);row.appendChild(nm);
+    var sw=document.createElement('div');sw.className='scenario-slider-wrap';
+    var sl=document.createElement('input');sl.type='range';sl.className='scenario-slider';
+    sl.min=-50;sl.max=50;sl.value=0;sl.setAttribute('data-idx',i);
+    var vl=document.createElement('div');vl.className='scenario-val zero';vl.id='scn-val-'+i;vl.textContent='0%';
+    var cr=document.createElement('div');cr.className='scenario-current';cr.textContent=fmt(s.total_incremental,cur);
+    sw.appendChild(sl);sw.appendChild(vl);sw.appendChild(cr);
+    row.appendChild(sw);wrap.appendChild(row);
+    sl.oninput=function(){
+      scenarioState[i].adj=parseInt(sl.value);
+      var v=document.getElementById('scn-val-'+i);
+      v.textContent=(sl.value>0?'+':'')+sl.value+'%';
+      v.className='scenario-val '+(parseInt(sl.value)>0?'pos':(parseInt(sl.value)<0?'neg':'zero'));
+      updateScenario();
+    };
+  });
+  updateScenario();
+}
+function updateScenario(){
+  var totalRev=0,totalBase=0,bestName='',bestLift=-999;
+  var labels=[],projected=[],baseline=[];
+  var weightedAdjNum=0;
+  scenarioState.forEach(function(s){
+    var mult=1+(s.adj/100);
+    var projRev=s.baseRev*mult;
+    var projLift=s.baseLift*mult;
+    totalRev+=projRev;totalBase+=Math.abs(s.baseRev);
+    weightedAdjNum+=Math.abs(s.baseRev)*(s.adj/100);
+    if(projLift>bestLift){bestLift=projLift;bestName=s.name.split(' \u2013 ')[0]||s.name.split(' - ')[0]||s.name}
+    labels.push(s.name.length>20?s.name.substring(0,18)+'\u2026':s.name);
+    projected.push(projRev);baseline.push(Math.abs(s.baseRev));
+  });
+  var weightedAdj=totalBase>0?(weightedAdjNum/totalBase)*100:0;
+  var avgLift=scenarioState.reduce(function(a,s){var w=Math.abs(s.baseRev);return a+s.baseLift*(1+s.adj/100)*w},0);
+  var baseLiftW=scenarioState.reduce(function(a,s){return a+s.baseLift*Math.abs(s.baseRev)},0);
+  avgLift=totalBase>0?avgLift/totalBase:0;
+  var baseLiftAvg=totalBase>0?baseLiftW/totalBase:0;
+  var eff=totalBase>0?((totalRev/totalBase)*100).toFixed(0)+'%':'--';
+  document.getElementById('scn-rev').textContent=fmt(totalRev,'GBP');
+  var revDelta=totalRev-totalBase;
+  document.getElementById('scn-rev-delta').textContent=(revDelta>=0?'+':'')+fmt(revDelta,'GBP')+' vs. current';
+  document.getElementById('scn-rev-delta').style.color=revDelta>=0?'var(--positive)':'var(--negative)';
+  document.getElementById('scn-lift').textContent=pct(avgLift);
+  var liftDelta=avgLift-baseLiftAvg;
+  document.getElementById('scn-lift-delta').textContent=(liftDelta>=0?'+':'')+liftDelta.toFixed(1)+'pp vs. current';
+  document.getElementById('scn-lift-delta').style.color=liftDelta>=0?'var(--positive)':'var(--negative)';
+  document.getElementById('scn-best').textContent=bestName;
+  document.getElementById('scn-best-lift').textContent=pct(bestLift)+' projected lift';
+  document.getElementById('scn-eff').textContent=eff;
+  var tv=document.getElementById('scenarioTotalVal');
+  var wRound=Math.round(weightedAdj*10)/10;
+  tv.textContent=(wRound>=0?'+':'')+wRound+'%';
+  tv.style.color=Math.abs(wRound)<0.5?'var(--secondary)':(wRound>0?'var(--positive)':'var(--negative)');
+  var warn=document.getElementById('scenarioWarn');
+  warn.style.display=Math.abs(wRound)>0.5?'flex':'none';
+  renderScenarioChart(labels,baseline,projected);
+}
+function renderScenarioChart(labels,baseline,projected){
+  kill('scenario');
+  charts['scenario']=new Chart(document.getElementById('chartScenario').getContext('2d'),{
+    type:'bar',data:{labels:labels,datasets:[
+      {label:'Current',data:baseline,backgroundColor:'rgba(96,165,250,.25)',borderColor:C.blue,borderWidth:1,borderRadius:4},
+      {label:'Projected',data:projected,backgroundColor:'rgba(254,80,0,.3)',borderColor:C.accent,borderWidth:1,borderRadius:4}
+    ]},options:{responsive:true,animation:{duration:200},
+      plugins:{legend:{position:'top',align:'end',labels:{color:'#8e8ea0',font:{size:10},boxWidth:10,boxHeight:10,padding:12}},
+        tooltip:{callbacks:{label:function(ctx){return ctx.dataset.label+': '+fmt(ctx.raw,'GBP')}}}},
+      scales:{x:{ticks:Object.assign({},tick,{maxRotation:20}),grid:{display:false}},
+        y:{ticks:Object.assign({},tick,{callback:function(v){return new Intl.NumberFormat('en-GB',{style:'currency',currency:'GBP',notation:'compact',maximumFractionDigits:1}).format(v)}}),
+          grid:{color:C.grid}}}}
+  });
+}
+document.getElementById('scenarioReset').onclick=function(){
+  scenarioState.forEach(function(s,i){
+    s.adj=0;
+    var sl=document.querySelector('.scenario-slider[data-idx="'+i+'"]');
+    if(sl)sl.value=0;
+    var v=document.getElementById('scn-val-'+i);
+    if(v){v.textContent='0%';v.className='scenario-val zero'}
+  });
+  updateScenario();
+};
+document.getElementById('scenarioApply').onclick=function(){
+  var changed=scenarioState.filter(function(s){return s.adj!==0});
+  if(changed.length===0){
+    var msg=document.getElementById('submit-msg');
+    msg.className='submit-msg no';msg.textContent='No changes to apply. Adjust sliders first.';
+    msg.style.display='block';msg.style.animation='none';void msg.offsetWidth;
+    msg.style.animation='slideUp .35s ease-out';return;
+  }
+  var best=changed.reduce(function(a,s){return Math.abs(s.adj)>Math.abs(a.adj)?s:a});
+  document.getElementById('rp-camp-sel').value=best.idx;
+  selectCampaign(best.idx);
+  var adjInput=document.getElementById('rp-budget-adj');
+  if(adjInput)adjInput.value=best.adj>0?'+'+best.adj:best.adj;
+  var summary=changed.map(function(s){
+    return s.name.split(' \u2013 ')[0]+': '+(s.adj>0?'+':'')+s.adj+'%';
+  }).join(', ');
+  var notes=document.getElementById('rp-notes');
+  if(notes)notes.value='Scenario: '+summary;
+  document.getElementById('rightCol').classList.add('mob-open');
+  var msg=document.getElementById('submit-msg');
+  msg.className='submit-msg ok';
+  msg.textContent='Scenario applied ('+changed.length+' campaign'+(changed.length>1?'s':'')+' modified). Review and approve below.';
+  msg.style.display='block';msg.style.animation='none';void msg.offsetWidth;
+  msg.style.animation='slideUp .35s ease-out';
+};
+
+function recFor(camp){
+  var s=camp.causal_impact_summary;
+  if(s.pct_lift>10&&s.prob_positive_effect>.7)return{type:'scale',label:'Increase Budget +'+Math.round(s.pct_lift*.6)+'%',
+    detail:'Strong results: '+pct(s.pct_lift)+' lift with '+prob(s.prob_positive_effect)+' confidence. Incremental revenue: '+fmt(s.total_incremental,campCur(camp))+'.',conf:s.prob_positive_effect};
+  if(s.pct_lift>3)return{type:'scale',label:'Moderate Increase +'+Math.round(s.pct_lift*.4)+'%',
+    detail:'Positive results. Increase budget cautiously while monitoring confidence.',conf:s.prob_positive_effect};
+  if(s.pct_lift<-2)return{type:'pause',label:'Review Campaign',
+    detail:'Negative measured lift ('+pct(s.pct_lift)+'). Investigate stock issues, competitor activity, or ad fatigue.',conf:1-s.prob_positive_effect};
+  return{type:'hold',label:'Continue Monitoring',
+    detail:'Results inconclusive ('+pct(s.pct_lift)+'). More data needed for a confident recommendation.',conf:.5};
+}
+
+function selectCampaign(idx){
+  activeIdx=parseInt(idx);var center=document.getElementById('centerCol');center.classList.add('transitioning');
+  setTimeout(function(){
+    document.querySelectorAll('.camp-card').forEach(function(c,i){c.classList.toggle('active',i===activeIdx)});
+    document.getElementById('rp-camp-sel').value=activeIdx;
+    var camp=DATA.campaigns[activeIdx];
+    document.getElementById('rp-camp-id').textContent='#'+camp.meta.campaign_id;
+    document.getElementById('ctx-name').textContent=camp.meta.campaign_name;
+    document.getElementById('ctx-meta').textContent=camp.meta.category+' \u00B7 '+camp.meta.country+' \u00B7 '+camp.meta.pre_days+'d baseline + '+camp.meta.post_days+'d test';
+    updateKPIs(camp);renderTS(camp);renderPW(camp);renderCUM(camp);renderExt(camp);renderRec(camp);
+    document.getElementById('submit-msg').style.display='none';
+    center.classList.remove('transitioning');
+  },120);
+}
+
+function campCur(camp){return camp.rows[0].retailer_currency_code||'GBP'}
+
+function updateKPIs(camp){
+  var s=camp.causal_impact_summary,cur=campCur(camp),p=s.pct_lift>=0;
+  var set=function(id,v,c){var e=document.getElementById(id);e.textContent=v;e.className='kpi-value '+c};
+  set('kpi-incr',fmt(s.total_incremental,cur),p?'pos':'neg');
+  set('kpi-lift',pct(s.pct_lift),p?'accent':'neg');
+  set('kpi-daily',fmt(s.avg_daily_lift,cur),p?'pos':'neg');
+  set('kpi-prob',prob(s.prob_positive_effect),'blue');
+  document.getElementById('kpi-cur').textContent=cur+' cumulative';
+}
+
+function renderRec(camp){
+  var r=recFor(camp),w=document.getElementById('rec-card-wrap');w.textContent='';
+  var d=document.createElement('div');d.className='rec '+r.type;
+  var a=document.createElement('div');a.className='rec-action';a.textContent=r.label;d.appendChild(a);
+  var dt=document.createElement('div');dt.className='rec-detail';dt.textContent=r.detail;d.appendChild(dt);
+  var cf=document.createElement('div');cf.className='rec-conf';cf.textContent='Confidence: '+Math.round(r.conf*100)+'%';
+  var bar=document.createElement('div');bar.className='conf-bar';
+  var fill=document.createElement('div');fill.className='conf-fill'+(r.type==='hold'?' amber':'');fill.style.width=Math.round(r.conf*100)+'%';
+  bar.appendChild(fill);cf.appendChild(bar);d.appendChild(cf);w.appendChild(d);
+}
+
+function submit(action){
+  var msg=document.getElementById('submit-msg');
+  if(action==='approve'){msg.className='submit-msg ok';msg.textContent='Approved. Changes applied next cycle.'}
+  else if(action==='reject'){msg.className='submit-msg no';msg.textContent='Rejected. Campaign unchanged.'}
+  else{msg.className='submit-msg ok';msg.textContent='Modification saved. Re-analysis queued.'}
+  msg.style.display='block';
+  msg.style.animation='none';
+  void msg.offsetWidth;
+  msg.style.animation='slideUp .35s ease-out';
+}
+
+function renderTS(camp){
+  kill('ts');var sp=split(camp);
+  var labels=sp.pre.map(function(r){return r.event_ts}).concat(sp.post.map(function(r){return r.event_ts}));
+  var actual=sp.pre.map(function(r){return r.pre_sale_amount}).concat(sp.post.map(function(r){return r.sale_amount_total}));
+  var cf=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.counterfactual}));
+  var ciU=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.ci_upper}));
+  var ciL=sp.pre.map(function(){return null}).concat(sp.post.map(function(r){return r.ci_lower}));
+  var si=sp.pre.length;
+  charts['ts']=new Chart(document.getElementById('chartTS').getContext('2d'),{
+    type:'line',data:{labels:labels,datasets:[
+      {label:'CI Upper',data:ciU,borderColor:'transparent',backgroundColor:'rgba(96,165,250,.08)',fill:'+1',pointRadius:0,tension:.3,order:4},
+      {label:'CI Lower',data:ciL,borderColor:'transparent',fill:false,pointRadius:0,tension:.3,order:5},
+      {label:'Counterfactual',data:cf,borderColor:C.blue,borderDash:[6,4],borderWidth:1.5,backgroundColor:'transparent',pointRadius:0,tension:.3,order:2},
+      {label:'Actual',data:actual,borderColor:C.accent,borderWidth:2,backgroundColor:'transparent',pointRadius:0,tension:.2,order:1}
+    ]},options:{responsive:true,animation:{duration:300},interaction:{mode:'index',intersect:false},
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){if(ctx.dataset.label.indexOf('CI')===0)return null;return ctx.dataset.label+': '+fmt(ctx.raw,campCur(camp))}}},
+        annotation:{annotations:{split:{type:'line',xMin:si-.5,xMax:si-.5,borderColor:'rgba(255,255,255,.25)',borderWidth:1,borderDash:[4,3],
+          label:{display:true,content:'Start '+camp.meta.ab_start_date,position:'start',backgroundColor:'rgba(12,12,20,.9)',color:'#f0f0f5',font:{size:10,weight:'500'},padding:{x:6,y:3},yAdjust:-8}}}}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:10,maxRotation:0}),grid:{display:false}},
+        y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderPW(camp){
+  kill('pw');var sp=split(camp),vals=sp.post.map(function(r){return r.pointwise_effect});
+  charts['pw']=new Chart(document.getElementById('chartPW').getContext('2d'),{
+    type:'bar',data:{labels:sp.post.map(function(r){return r.event_ts}),datasets:[{data:vals,
+      backgroundColor:vals.map(function(v){return v>=0?'rgba(52,211,153,.6)':'rgba(248,113,113,.6)'}),borderRadius:2}]},
+    options:{responsive:true,animation:{duration:300},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return fmt(ctx.raw,campCur(camp))}}}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:8}),grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderCUM(camp){
+  kill('cum');var sp=split(camp),cum=sp.post.map(function(r){return r.cumulative_effect});
+  charts['cum']=new Chart(document.getElementById('chartCUM').getContext('2d'),{
+    type:'line',data:{labels:sp.post.map(function(r){return r.event_ts}),datasets:[{data:cum,borderColor:C.green,borderWidth:2,
+      backgroundColor:'rgba(52,211,153,.04)',fill:'origin',pointRadius:0,tension:.3}]},
+    options:{responsive:true,animation:{duration:300},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return'Cumulative: '+fmt(ctx.raw,campCur(camp))}}}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:8}),grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:cTick(camp)}),grid:{color:C.grid}}}}
+  });
+}
+
+function renderExt(camp){
+  var rows=camp.rows,lbls=rows.map(function(r){return r.event_ts}),nPre=rows.filter(function(r){return r.data_source==='pre_ab'}).length;
+  var ann={split:{type:'line',xMin:nPre-.5,xMax:nPre-.5,borderColor:'rgba(255,255,255,.15)',borderWidth:1,borderDash:[3,3]}};
+  var m={responsive:true,animation:false,plugins:{legend:{display:false},annotation:{annotations:ann}},
+    scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:5,font:{size:9}}),grid:{display:false}},
+      y:{ticks:Object.assign({},tick,{maxTicksLimit:4,font:{size:9}}),grid:{color:C.grid}}}};
+
+  kill('w');charts['w']=new Chart(document.getElementById('chartW').getContext('2d'),{
+    type:'line',data:{labels:lbls,datasets:[
+      {data:rows.map(function(r){return r.temperature_celsius}),borderColor:C.red,borderWidth:1.5,pointRadius:0,tension:.3,yAxisID:'yT'},
+      {data:rows.map(function(r){return r.precipitation_mm}),type:'bar',backgroundColor:'rgba(96,165,250,.3)',yAxisID:'yP'}
+    ]},options:Object.assign({},m,{scales:{x:m.scales.x,
+      yT:{position:'left',ticks:Object.assign({},tick,{maxTicksLimit:4,font:{size:9}}),grid:{display:false}},
+      yP:{position:'right',ticks:Object.assign({},tick,{maxTicksLimit:3,font:{size:9}}),grid:{display:false}}}})});
+
+  kill('cci');charts['cci']=new Chart(document.getElementById('chartCCI').getContext('2d'),{
+    type:'line',data:{labels:lbls,datasets:[{data:rows.map(function(r){return r.consumer_confidence_index}),borderColor:C.purple,borderWidth:1.5,pointRadius:0,tension:.4,fill:false}]},
+    options:Object.assign({},m,{scales:{x:m.scales.x,y:Object.assign({},m.scales.y,{suggestedMin:95,suggestedMax:105})}})});
+
+  kill('gt');charts['gt']=new Chart(document.getElementById('chartGT').getContext('2d'),{
+    type:'line',data:{labels:lbls,datasets:[{data:rows.map(function(r){return r.google_trends_idx}),borderColor:C.amber,borderWidth:1.5,
+      backgroundColor:'rgba(251,191,36,.04)',fill:true,pointRadius:0,tension:.4}]},
+    options:Object.assign({},m,{scales:{x:m.scales.x,y:Object.assign({},m.scales.y,{suggestedMin:0,suggestedMax:100})}})});
+}
+
+function initChat(){
+  var chat=document.getElementById('chat-messages');chat.textContent='';
+  var sys=document.createElement('div');sys.className='chat-msg system';
+  var s1=document.createElement('div');s1.className='chat-sender';s1.textContent='LiftLine';sys.appendChild(s1);
+  sys.appendChild(document.createTextNode('Select a campaign and ask about its performance, budget strategy, or how results compare across campaigns.'));
+  chat.appendChild(sys);
+  var ins=document.createElement('div');ins.className='chat-msg insight';
+  var s2=document.createElement('div');s2.className='chat-sender';s2.textContent='Insight';ins.appendChild(s2);
+  var top=DATA.campaigns.reduce(function(b,c){return c.causal_impact_summary.pct_lift>b.causal_impact_summary.pct_lift?c:b});
+  var weak=DATA.campaigns.reduce(function(w,c){return c.causal_impact_summary.pct_lift<w.causal_impact_summary.pct_lift?c:w});
+  ins.appendChild(document.createTextNode('Top performer: '+top.meta.campaign_name+' at '+pct(top.causal_impact_summary.pct_lift)+' lift ('+prob(top.causal_impact_summary.prob_positive_effect)+' confidence). Consider shifting budget from '+weak.meta.campaign_name+' ('+pct(weak.causal_impact_summary.pct_lift)+').'));
+  var btns=document.createElement('div');btns.className='chat-btns';
+  var yb=document.createElement('button');yb.className='chat-btn yes';yb.textContent='Apply';
+  yb.onclick=function(){btns.textContent='';var d=document.createTextNode('Applied.');btns.appendChild(d);btns.style.color=C.green;btns.style.fontWeight='600';btns.style.fontSize='11px'};
+  var nb=document.createElement('button');nb.className='chat-btn no';nb.textContent='Dismiss';
+  nb.onclick=function(){ins.style.opacity='.35';btns.style.display='none'};
+  btns.appendChild(yb);btns.appendChild(nb);ins.appendChild(btns);chat.appendChild(ins);
+}
+
+function sendChat(){
+  var input=document.getElementById('chat-input'),text=input.value.trim();if(!text)return;input.value='';
+  var chat=document.getElementById('chat-messages');
+  var um=document.createElement('div');um.className='chat-msg user';
+  var us=document.createElement('div');us.className='chat-sender';us.textContent='You';um.appendChild(us);
+  um.appendChild(document.createTextNode(text));chat.appendChild(um);
+  var typ=document.getElementById('chat-typing');typ.classList.add('visible');chat.scrollTop=chat.scrollHeight;
+  var camp=DATA.campaigns[activeIdx],resp=genResp(text,camp);
+  setTimeout(function(){
+    typ.classList.remove('visible');
+    var sm=document.createElement('div');sm.className='chat-msg system';
+    var ss=document.createElement('div');ss.className='chat-sender';ss.textContent='LiftLine';sm.appendChild(ss);
+    sm.appendChild(document.createTextNode(resp));chat.appendChild(sm);chat.scrollTop=chat.scrollHeight;
+  },500);
+}
+
+function genResp(q,camp){
+  var s=camp.causal_impact_summary,cur=campCur(camp),ql=q.toLowerCase();
+  if(ql.match(/lift|impact|result|doing|perform/))return camp.meta.campaign_name+': '+pct(s.pct_lift)+' revenue lift, translating to '+fmt(s.total_incremental,cur)+' in extra revenue over '+camp.meta.post_days+' days. Confidence: '+prob(s.prob_positive_effect)+'.';
+  if(ql.match(/budget|spend|increase|scale/)){var r=recFor(camp);return r.label+'. '+r.detail}
+  if(ql.match(/compare|best|worst|rank/)){var sorted=DATA.campaigns.slice().sort(function(a,b){return b.causal_impact_summary.pct_lift-a.causal_impact_summary.pct_lift});return'Ranking by lift:\n'+sorted.map(function(c,i){return(i+1)+'. '+c.meta.campaign_name+': '+pct(c.causal_impact_summary.pct_lift)}).join('\n')}
+  if(ql.match(/confidence|sure|certain|reliable/))return'Confidence: '+prob(s.prob_positive_effect)+'. '+(s.prob_positive_effect>.9?'Very strong signal.':s.prob_positive_effect>.7?'Good signal. More data would strengthen it.':'Not yet conclusive. Consider extending the test.');
+  if(ql.match(/weather|external|factor|season/))return'The model accounts for weather, consumer confidence, and category demand trends. The lift numbers reflect the true campaign effect with seasonal and economic patterns filtered out.';
+  if(ql.match(/how|work|method/))return'LiftLine uses Bayesian causal inference to estimate revenue without the campaign (the counterfactual). The difference is your true incremental lift, with external factors controlled for.';
+  return camp.meta.campaign_name+': '+fmt(s.total_incremental,cur)+' extra revenue ('+pct(s.pct_lift)+' lift). Ask about budget recommendations, comparisons, or methodology.';
+}
+
+function buildRetailerView(){
+  var totalIncr=DATA.campaigns.reduce(function(s,c){return s+c.causal_impact_summary.total_incremental},0);
+  var lifts=DATA.campaigns.map(function(c){return c.causal_impact_summary.pct_lift});
+  var avgLift=lifts.reduce(function(a,b){return a+b},0)/lifts.length;
+  document.getElementById('ret-revenue').textContent=fmt(totalIncr,'GBP');
+  document.getElementById('ret-active').textContent=DATA.campaigns.length;
+  document.getElementById('ret-avglift').textContent=pct(avgLift);
+
+  var sorted=DATA.campaigns.slice().sort(function(a,b){return b.causal_impact_summary.total_incremental-a.causal_impact_summary.total_incremental});
+  var tbody=document.getElementById('ret-table-body');tbody.textContent='';
+  sorted.forEach(function(c){
+    var s=c.causal_impact_summary;
+    var nv=Math.max(0,Math.round(s.total_incremental*.15));
+    var brandName=c.meta.campaign_name.split(' \u2013 ')[0]||c.meta.campaign_name;
+    var tr=document.createElement('tr');
+    [{t:brandName},{t:c.meta.category},{t:pct(s.pct_lift),c:s.pct_lift>0?'pos':'neg'},
+     {t:fmt(s.total_incremental,'GBP')},{t:prob(s.prob_positive_effect)},{t:fmt(nv,'GBP')}
+    ].forEach(function(f){var td=document.createElement('td');td.textContent=f.t;if(f.c)td.className=f.c;tr.appendChild(td)});
+    tbody.appendChild(tr);
+  });
+
+  var cats={};
+  DATA.campaigns.forEach(function(c){
+    var cat=c.meta.category;
+    if(!cats[cat])cats[cat]=0;
+    cats[cat]+=c.causal_impact_summary.total_incremental;
+  });
+  var catNames=Object.keys(cats),catVals=catNames.map(function(k){return cats[k]});
+  var catColors=[C.accent,'rgba(96,165,250,.7)','rgba(52,211,153,.7)','rgba(251,191,36,.7)','rgba(167,139,250,.7)','rgba(248,113,113,.7)'];
+
+  kill('retCat');
+  charts['retCat']=new Chart(document.getElementById('chartRetCategory').getContext('2d'),{
+    type:'bar',data:{labels:catNames,datasets:[{data:catVals,backgroundColor:catColors.slice(0,catNames.length),borderRadius:4}]},
+    options:{responsive:true,animation:{duration:400},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return fmt(ctx.raw,'GBP')}}}},
+      scales:{x:{ticks:tick,grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:function(v){return new Intl.NumberFormat('en-GB',{notation:'compact',maximumFractionDigits:0}).format(v)}}),grid:{color:C.grid}}}}
+  });
+
+  var brands={};
+  DATA.campaigns.forEach(function(c){
+    var brandName=c.meta.campaign_name.split(' \u2013 ')[0]||c.meta.campaign_name;
+    if(!brands[brandName])brands[brandName]=0;
+    brands[brandName]+=c.causal_impact_summary.total_incremental;
+  });
+  var brandNames=Object.keys(brands).filter(function(k){return brands[k]>0}),brandVals=brandNames.map(function(k){return brands[k]});
+
+  kill('retShare');
+  charts['retShare']=new Chart(document.getElementById('chartRetShare').getContext('2d'),{
+    type:'doughnut',data:{labels:brandNames,datasets:[{data:brandVals,backgroundColor:catColors.slice(0,brandNames.length),borderColor:'#141420',borderWidth:2}]},
+    options:{responsive:true,animation:{duration:400},plugins:{legend:{position:'bottom',labels:{color:'#8e8ea0',font:{size:11},padding:12}},
+      tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+fmt(ctx.raw,'GBP')+' ('+((ctx.raw/totalIncr)*100).toFixed(0)+'%)'}}}}}
+  });
+
+  var insightsEl=document.getElementById('ret-insights');insightsEl.textContent='';
+  var top=sorted[0],weak=sorted[sorted.length-1];
+  var topBrand=top.meta.campaign_name.split(' \u2013 ')[0];
+  var weakBrand=weak.meta.campaign_name.split(' \u2013 ')[0];
+  var posCount=sorted.filter(function(c){return c.causal_impact_summary.pct_lift>2}).length;
+  var insights=[
+    {type:'scale',text:topBrand+' is your highest-value brand partner, generating '+fmt(top.causal_impact_summary.total_incremental,'GBP')+' in incremental revenue with '+pct(top.causal_impact_summary.pct_lift)+' proven lift.'},
+    {type:'scale',text:posCount+' of '+sorted.length+' brand campaigns are delivering positive incrementality, validating the value of your media inventory to advertisers.'},
+    {type:weak.causal_impact_summary.pct_lift<0?'pause':'hold',text:weakBrand+' shows '+pct(weak.causal_impact_summary.pct_lift)+' lift. '+(weak.causal_impact_summary.pct_lift<0?'Consider requesting creative refresh from the brand.':'Monitor for improvement or suggest budget optimization.')},
+    {type:'scale',text:'Network fill rate at 87% suggests capacity for 1-2 additional brand campaigns. Use incrementality proof to attract new advertisers.'}
+  ];
+  insights.forEach(function(ins){
+    var d=document.createElement('div');d.className='rec '+ins.type;d.style.marginBottom='8px';
+    var t=document.createElement('div');t.className='rec-detail';t.textContent=ins.text;
+    d.appendChild(t);insightsEl.appendChild(d);
+  });
+}
+
+function buildMMMView(){
+  var lifts=DATA.campaigns.map(function(c){return c.causal_impact_summary.pct_lift});
+  var avgCausal=lifts.reduce(function(a,b){return a+b},0)/lifts.length;
+  var mmmLifts=lifts.map(function(l){return l*(0.85+Math.random()*0.3)});
+  var avgMMM=mmmLifts.reduce(function(a,b){return a+b},0)/mmmLifts.length;
+  var conv=100-Math.abs(avgCausal-avgMMM)/Math.max(Math.abs(avgCausal),1)*100;
+  var bandW=Math.abs(avgCausal-avgMMM);
+
+  document.getElementById('mmm-causal').textContent=pct(avgCausal);
+  document.getElementById('mmm-mmm').textContent=pct(avgMMM);
+  document.getElementById('mmm-conv').textContent=conv.toFixed(0)+'%';
+  document.getElementById('mmm-band').textContent='\u00B1'+bandW.toFixed(1)+'pp';
+
+  var names=DATA.campaigns.map(function(c){return c.meta.campaign_name.split(' ')[0]});
+
+  kill('dual');
+  charts['dual']=new Chart(document.getElementById('chartDual').getContext('2d'),{
+    type:'bar',data:{labels:names,datasets:[
+      {label:'Causal Impact',data:lifts,backgroundColor:'rgba(254,80,0,.6)',borderRadius:3},
+      {label:'MMM Estimate',data:mmmLifts,backgroundColor:'rgba(96,165,250,.6)',borderRadius:3}
+    ]},options:{responsive:true,animation:{duration:400},
+      plugins:{legend:{position:'top',labels:{color:'#8e8ea0',font:{size:11},padding:16}},
+        tooltip:{callbacks:{label:function(ctx){return ctx.dataset.label+': '+pct(ctx.raw)}}}},
+      scales:{x:{ticks:tick,grid:{display:false}},y:{ticks:Object.assign({},tick,{callback:function(v){return v+'%'}}),grid:{color:C.grid}}}}
+  });
+
+  var channels=['Display','Sponsored Products','CTV','Social','Search','Email'];
+  var channelVals=[32,28,18,12,7,3];
+  var chColors=[C.accent,C.blue,C.green,C.amber,C.purple,C.red];
+
+  kill('channels');
+  charts['channels']=new Chart(document.getElementById('chartChannels').getContext('2d'),{
+    type:'doughnut',data:{labels:channels,datasets:[{data:channelVals,backgroundColor:chColors,borderColor:'#141420',borderWidth:2}]},
+    options:{responsive:true,animation:{duration:400},plugins:{legend:{position:'right',labels:{color:'#8e8ea0',font:{size:11},padding:10}},
+      tooltip:{callbacks:{label:function(ctx){return ctx.label+': '+ctx.raw+'%'}}}}}
+  });
+
+  var tbody=document.getElementById('mmm-table-body');tbody.textContent='';
+  DATA.campaigns.forEach(function(c,i){
+    var cl=c.causal_impact_summary.pct_lift,ml=mmmLifts[i],delta=Math.abs(cl-ml);
+    var agree=delta<3?'Strong':delta<6?'Moderate':'Weak';
+    var agreeC=delta<3?'pos':(delta<6?'':'neg');
+    var tr=document.createElement('tr');
+    [{t:c.meta.campaign_name},{t:pct(cl)},{t:pct(ml)},{t:delta.toFixed(1)+'pp'},{t:agree,c:agreeC}
+    ].forEach(function(f){var td=document.createElement('td');td.textContent=f.t;if(f.c)td.className=f.c;tr.appendChild(td)});
+    tbody.appendChild(tr);
+  });
+
+  kill('saturation');
+  var satX=[];for(var i=0;i<=100;i+=5)satX.push(i);
+  var satDisplay=satX.map(function(x){return 100*(1-Math.exp(-x/30))});
+  var satSP=satX.map(function(x){return 100*(1-Math.exp(-x/40))});
+  var satCTV=satX.map(function(x){return 100*(1-Math.exp(-x/50))});
+  charts['saturation']=new Chart(document.getElementById('chartSaturation').getContext('2d'),{
+    type:'line',data:{labels:satX.map(function(x){return x+'%'}),datasets:[
+      {label:'Display',data:satDisplay,borderColor:C.accent,borderWidth:2,pointRadius:0,tension:.4},
+      {label:'Sponsored',data:satSP,borderColor:C.blue,borderWidth:2,pointRadius:0,tension:.4},
+      {label:'CTV',data:satCTV,borderColor:C.green,borderWidth:2,pointRadius:0,tension:.4}
+    ]},options:{responsive:true,animation:{duration:400},
+      plugins:{legend:{position:'top',labels:{color:'#8e8ea0',font:{size:11},padding:16}},
+        tooltip:{callbacks:{label:function(ctx){return ctx.dataset.label+': '+ctx.raw.toFixed(0)+'% response'}}}},
+      scales:{x:{title:{display:true,text:'Budget Allocation %',color:'#8e8ea0',font:{size:10}},ticks:Object.assign({},tick,{maxTicksLimit:10}),grid:{display:false}},
+        y:{title:{display:true,text:'Response %',color:'#8e8ea0',font:{size:10}},ticks:tick,grid:{color:C.grid}}}}
+  });
+}
+
+function buildContainerView(){
+  var diagram=document.getElementById('container-diagram');
+  var diagramBuilt=diagram.children.length>0;
+
+  if(!diagramBuilt){
+    var layers=[
+      {label:'DSP / Retail Media Platform',color:C.accent,items:['Bid Request','Ad Serving','Reporting']},
+      {label:'ARTF Agent Container (LiftLine)',color:C.green,items:['Data Agent','Causal Agent','Policy Agent','Guardrail Agent']},
+      {label:'Measurement Pipeline',color:C.blue,items:['fact_ab_test_daily','External Enrichment','Bayesian Model','MMM Cross-Check']},
+      {label:'Orchestrator Interface',color:C.amber,items:['Intent Declaration','Mutation Proposal','Human Approval','Audit Log']}
+    ];
+    layers.forEach(function(layer,li){
+      var wrap=document.createElement('div');
+      wrap.style.cssText='margin-bottom:12px;border:1px solid '+layer.color+'33;border-radius:6px;padding:14px;background:'+layer.color+'08';
+      var lbl=document.createElement('div');
+      lbl.style.cssText='font-size:10px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:'+layer.color+';margin-bottom:10px';
+      lbl.textContent=layer.label;wrap.appendChild(lbl);
+      var row=document.createElement('div');
+      row.style.cssText='display:flex;gap:8px;flex-wrap:wrap';
+      layer.items.forEach(function(item){
+        var box=document.createElement('div');
+        box.style.cssText='flex:1;min-width:100px;padding:8px 12px;background:var(--bg);border:1px solid var(--border);border-radius:4px;font-size:11px;color:var(--text);text-align:center';
+        box.textContent=item;row.appendChild(box);
+      });
+      wrap.appendChild(row);
+      if(li<layers.length-1){
+        var arrow=document.createElement('div');
+        arrow.style.cssText='text-align:center;color:var(--tertiary);font-size:16px;margin:4px 0';
+        arrow.textContent='\u2193';diagram.appendChild(wrap);diagram.appendChild(arrow);
+      }else{diagram.appendChild(wrap)}
+    });
+
+    var pipeline=document.getElementById('container-pipeline');
+    var stages=[
+      {name:'Ingest',desc:'Pull daily A/B test facts and external signals',status:'complete'},
+      {name:'Enrich',desc:'Weather, CCI, Google Trends, holiday calendar',status:'complete'},
+      {name:'Model',desc:'Bayesian structural time-series estimation',status:'complete'},
+      {name:'Validate',desc:'Cross-check with MMM; check ROAS / CPA guardrails',status:'complete'},
+      {name:'Propose',desc:'Generate mutation with intent declaration',status:'complete'},
+      {name:'Approve',desc:'Human-in-the-loop orchestrator review',status:'pending'}
+    ];
+    stages.forEach(function(st,i){
+      var d=document.createElement('div');d.style.cssText='display:flex;align-items:flex-start;gap:12px;padding:10px 0;'+(i<stages.length-1?'border-bottom:1px solid var(--border)':'');
+      var dot=document.createElement('div');dot.className='agent-dot '+(st.status==='complete'?'complete':'pending');dot.style.marginTop='4px';
+      var info=document.createElement('div');
+      var nm=document.createElement('div');nm.style.cssText='font-size:12px;font-weight:600;margin-bottom:2px';nm.textContent=(i+1)+'. '+st.name;
+      var ds=document.createElement('div');ds.style.cssText='font-size:11px;color:var(--secondary)';ds.textContent=st.desc;
+      info.appendChild(nm);info.appendChild(ds);d.appendChild(dot);d.appendChild(info);pipeline.appendChild(d);
+    });
+
+    var covEl=document.getElementById('container-covariates');
+    var covs=['Temperature','Precipitation','Consumer Confidence','Google Trends','Holiday Calendar','Retail Sales Index'];
+    covs.forEach(function(c){
+      var tag=document.createElement('span');
+      tag.style.cssText='display:inline-block;padding:4px 10px;font-size:11px;color:var(--positive);border:1px solid rgba(52,211,153,.25);border-radius:4px;background:rgba(52,211,153,.06)';
+      tag.textContent=c;covEl.appendChild(tag);
+    });
+  }
+
+  var mbody=document.getElementById('container-mutations-body');mbody.textContent='';
+  var sorted=DATA.campaigns.slice().sort(function(a,b){return b.causal_impact_summary.pct_lift-a.causal_impact_summary.pct_lift});
+  sorted.filter(function(c){return c.causal_impact_summary.pct_lift>3}).forEach(function(c){
+    var s=c.causal_impact_summary;
+    var tr=document.createElement('tr');
+    [{t:'Today'},{t:c.meta.campaign_name},{t:'ADJUST_DEAL_FLOOR'},{t:pct(s.pct_lift)+' lift / '+prob(s.prob_positive_effect)},
+     {t:'Pending',c:''}
+    ].forEach(function(f){
+      var td=document.createElement('td');td.textContent=f.t;
+      if(f.t==='Pending'){td.style.color='var(--amber)';td.style.fontWeight='600'}
+      tr.appendChild(td);
+    });
+    mbody.appendChild(tr);
+  });
+}
+
+function buildOpsView(){
+  var totalIncr=DATA.campaigns.reduce(function(s,c){return s+c.causal_impact_summary.total_incremental},0);
+  document.getElementById('ops-camps').textContent=DATA.campaigns.length;
+  document.getElementById('ops-total-incr').textContent=fmt(totalIncr,'GBP');
+  document.getElementById('ops-pending').textContent=DATA.campaigns.filter(function(c){return c.causal_impact_summary.pct_lift>3}).length;
+  var sorted=DATA.campaigns.slice().sort(function(a,b){return b.causal_impact_summary.pct_lift-a.causal_impact_summary.pct_lift});
+  var tbody=document.getElementById('ops-summary-body');tbody.textContent='';
+  sorted.forEach(function(c){
+    var s=c.causal_impact_summary,tr=document.createElement('tr');
+    [{t:c.meta.campaign_name},{t:c.meta.retailer},{t:pct(s.pct_lift),c:s.pct_lift>0?'pos':'neg'},
+     {t:prob(s.prob_positive_effect)},{t:fmt(s.total_incremental,c.rows[0].retailer_currency_code||'GBP')},
+     {t:s.pct_lift>3?'Pending':(s.pct_lift<-2?'Review':'Monitoring')}
+    ].forEach(function(f){var td=document.createElement('td');td.textContent=f.t;if(f.c)td.className=f.c;tr.appendChild(td)});
+    tbody.appendChild(tr);
+  });
+
+  kill('liftDist');
+  var names=sorted.map(function(c){return c.meta.campaign_name.split(' ')[0]}),lifts=sorted.map(function(c){return c.causal_impact_summary.pct_lift});
+  charts['liftDist']=new Chart(document.getElementById('chartLiftDist').getContext('2d'),{
+    type:'bar',data:{labels:names,datasets:[{data:lifts,backgroundColor:lifts.map(function(l){return l>0?'rgba(52,211,153,.6)':'rgba(248,113,113,.6)'}),borderRadius:3}]},
+    options:{indexAxis:'y',responsive:true,animation:{duration:400},plugins:{legend:{display:false},tooltip:{callbacks:{label:function(ctx){return pct(ctx.raw)+' lift'}}}},
+      scales:{x:{ticks:Object.assign({},tick,{callback:function(v){return v+'%'}}),grid:{color:C.grid}},y:{ticks:Object.assign({},tick,{font:{size:11}}),grid:{display:false}}}}
+  });
+
+  var cd=document.getElementById('ops-checkpoints');cd.textContent='';
+  sorted.filter(function(c){return c.causal_impact_summary.pct_lift>3}).forEach(function(c){
+    var s=c.causal_impact_summary,item=document.createElement('div');item.className='checkpoint';
+    var h=document.createElement('div');h.className='checkpoint-head';
+    var tp=document.createElement('div');tp.className='checkpoint-type';tp.textContent='Budget Increase';
+    var tm=document.createElement('div');tm.className='checkpoint-time';tm.textContent='Today';
+    h.appendChild(tp);h.appendChild(tm);item.appendChild(h);
+    var desc=document.createElement('div');desc.className='checkpoint-text';
+    desc.textContent='Increase '+c.meta.campaign_name+' budget by '+Math.round(s.pct_lift*.5)+'% based on '+pct(s.pct_lift)+' lift with '+prob(s.prob_positive_effect)+' confidence.';
+    item.appendChild(desc);
+    var btns=document.createElement('div');btns.className='checkpoint-btns';
+    var ab=document.createElement('button');ab.className='btn btn-ok';ab.textContent='Approve';ab.style.cssText='flex:0;padding:6px 16px;font-size:11px';
+    var rb=document.createElement('button');rb.className='btn btn-no';rb.textContent='Reject';rb.style.cssText='flex:0;padding:6px 16px;font-size:11px';
+    btns.appendChild(ab);btns.appendChild(rb);item.appendChild(btns);cd.appendChild(item);
+  });
+}
+</script>
+</body>
+</html>

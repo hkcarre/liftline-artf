@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>LiftLine &mdash; Powered by Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --platform-blue:#00AEEF;--platform-blue-dark:#0090c7;
+  --navy-900:#0A192F;--navy-800:#112240;--navy-700:#233554;
+  --slate-50:#f8fafc;--slate-100:#f1f5f9;--slate-200:#e2e8f0;--slate-300:#cbd5e1;
+  --slate-400:#94a3b8;--slate-500:#64748b;--slate-600:#475569;--slate-700:#334155;
+  --slate-800:#1e293b;--slate-900:#0f172a;
+  --green-500:#22c55e;--green-600:#16a34a;--amber-500:#f59e0b;--rose-500:#f43f5e;
+  --sidebar-w:256px;
+  --font-sans:'Inter',system-ui,sans-serif;
+  --font-mono:'JetBrains Mono',monospace;
+}
+html{font-size:14px}
+body{font-family:var(--font-sans);background:var(--slate-50);color:var(--slate-900);display:flex;min-height:100vh;overflow:hidden;-webkit-font-smoothing:antialiased}
+
+.sidebar{width:var(--sidebar-w);height:100vh;background:#fff;border-right:1px solid var(--slate-100);display:flex;flex-direction:column;padding:16px;position:fixed;left:0;top:0;z-index:40}
+.sidebar-brand{display:flex;align-items:center;gap:12px;padding:0 8px;margin-bottom:40px}
+.sidebar-logo{width:40px;height:40px;background:var(--platform-blue);border-radius:16px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,174,239,.2)}
+.sidebar-logo-dot{width:16px;height:16px;background:#fff;border-radius:50%}
+.sidebar-title{font-weight:700;font-size:20px;letter-spacing:-.5px;color:var(--slate-900)}
+.nav-list{flex:1;display:flex;flex-direction:column;gap:4px}
+.nav-item{display:flex;align-items:center;gap:12px;padding:12px;border-radius:16px;cursor:pointer;font-size:13px;font-weight:600;color:var(--slate-400);transition:all .2s;border:none;background:none;width:100%;text-align:left}
+.nav-item:hover{background:var(--slate-50);color:var(--slate-900)}
+.nav-item.active{background:var(--platform-blue);color:#fff;box-shadow:0 4px 12px rgba(0,174,239,.2)}
+.nav-item svg{width:20px;height:20px;flex-shrink:0}
+.nav-item.active svg{color:#fff}
+.nav-item:not(.active) svg{color:var(--slate-400)}
+.nav-item:not(.active):hover svg{color:var(--platform-blue)}
+.nav-sep{padding:0 12px;margin:16px 0 8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:var(--slate-300)}
+.sidebar-footer{padding-top:16px;border-top:1px solid var(--slate-50);display:flex;flex-direction:column;gap:4px}
+.sidebar-footer .nav-item:last-child:hover{background:rgba(244,63,94,.05);color:var(--rose-500)}
+.sidebar-branding{margin-top:12px;padding:14px 12px;background:var(--navy-900);border-radius:16px;display:flex;align-items:center;justify-content:center;gap:6px}
+.sidebar-branding span{font-size:9px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.sidebar-branding .platform-mark{font-size:13px;font-weight:800;letter-spacing:3px;color:#FE5000;font-family:var(--font-sans);position:relative;padding:0 2px}
+
+.main{margin-left:var(--sidebar-w);flex:1;display:flex;flex-direction:column;height:100vh;overflow:hidden}
+.main-header{padding:16px 40px;display:flex;flex-direction:column;gap:4px}
+.main-header-top{display:flex;align-items:center;gap:12px;margin-bottom:4px}
+.header-tag{display:flex;align-items:center;gap:6px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--slate-400)}
+.header-tag svg{width:12px;height:12px;color:var(--platform-blue)}
+.header-tag-sep{width:1px;height:16px;background:var(--slate-200)}
+.header-artf{display:inline-flex;align-items:center;gap:6px;background:var(--navy-900);color:#fff;padding:2px 8px;border-radius:999px;font-size:9px;font-weight:700;letter-spacing:-.3px}
+.header-artf-dot{width:4px;height:4px;background:var(--platform-blue);border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1}50%{opacity:.4}}
+.main-title{font-size:28px;font-weight:700;letter-spacing:-.5px;color:var(--slate-900)}
+.header-actions{display:flex;align-items:center;gap:12px;margin-left:auto;align-self:flex-start}
+.header-pill-group{display:flex;background:#fff;border:1px solid var(--slate-200);border-radius:16px;padding:4px;gap:4px}
+.header-pill{padding:8px 16px;border-radius:12px;font-size:11px;font-weight:700;cursor:pointer;border:none;background:none;color:var(--slate-400);transition:all .15s}
+.header-pill.active{background:var(--slate-50);color:var(--slate-900);box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.header-btn{padding:12px;background:#fff;border:1px solid var(--slate-200);border-radius:16px;cursor:pointer;color:var(--slate-400);transition:all .15s;display:flex;align-items:center;justify-content:center;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.header-btn:hover{color:var(--platform-blue)}
+.header-btn-text{padding:12px 24px;font-size:13px;font-weight:700;display:flex;align-items:center;gap:8px}
+.header-btn-blue{background:var(--platform-blue);color:#fff;border-color:var(--platform-blue);box-shadow:0 4px 12px rgba(0,174,239,.2)}
+.header-btn-blue:hover{background:var(--platform-blue-dark)}
+
+.main-content{flex:1;overflow-y:auto;padding:0 40px 120px}
+.main-content::-webkit-scrollbar{width:6px}
+.main-content::-webkit-scrollbar-thumb{background:var(--slate-200);border-radius:3px}
+
+.view{display:none}
+.view.active{display:block}
+
+.card{background:#fff;border:1px solid var(--slate-100);border-radius:40px;padding:32px;box-shadow:0 1px 3px rgba(0,0,0,.04);transition:all .2s;position:relative;overflow:hidden}
+.card:hover{box-shadow:0 4px 16px rgba(0,0,0,.06)}
+.card-title{font-size:16px;font-weight:700;color:var(--slate-900);margin-bottom:4px}
+.card-sub{font-size:12px;color:var(--slate-400);margin-bottom:16px}
+
+.dash-grid{display:grid;grid-template-columns:1fr 380px;gap:32px}
+.dash-main{display:flex;flex-direction:column;gap:32px}
+.dash-side{display:flex;flex-direction:column;gap:24px}
+
+.chart-wrap{position:relative;height:400px;margin-top:16px}
+.chart-wrap canvas{width:100%!important;height:100%!important}
+
+.slider-area{margin-top:40px;padding-top:32px;border-top:1px solid var(--slate-50)}
+.slider-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:16px}
+.slider-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--slate-400)}
+.slider-val{font-size:13px;font-weight:700;font-family:var(--font-mono);color:var(--platform-blue)}
+input[type=range]{-webkit-appearance:none;width:100%;height:6px;border-radius:3px;background:var(--slate-100);outline:none;margin:0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:20px;height:20px;border-radius:50%;background:var(--platform-blue);cursor:pointer;box-shadow:0 2px 8px rgba(0,174,239,.3)}
+.slider-ticks{display:flex;justify-content:space-between;margin-top:8px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:-.3px;color:var(--slate-300)}
+
+.lift-hero{text-align:right}
+.lift-hero-val{font-size:32px;font-weight:700;letter-spacing:-1px;color:var(--platform-blue)}
+.lift-hero-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--green-500)}
+
+.camp-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:24px}
+.camp-card{background:#fff;border:1px solid var(--slate-100);border-radius:24px;padding:20px;cursor:pointer;transition:all .2s;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.camp-card:hover{transform:translateY(-4px);box-shadow:0 12px 24px rgba(0,0,0,.08)}
+.camp-card.active{border-color:var(--platform-blue);box-shadow:0 0 0 2px var(--platform-blue)}
+.camp-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px}
+.camp-icon{width:40px;height:40px;border-radius:16px;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.camp-icon.opt{background:rgba(0,174,239,.1);color:var(--platform-blue)}
+.camp-icon.default{background:var(--slate-100);color:var(--slate-400)}
+.camp-icon svg{width:20px;height:20px}
+.camp-info{display:flex;align-items:center;gap:12px}
+.camp-name{font-size:13px;font-weight:600;color:var(--slate-900)}
+.camp-channel{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--slate-400);font-weight:500}
+.camp-status{padding:4px 8px;border-radius:999px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:-.3px}
+.camp-status.optimizing{background:rgba(34,197,94,.1);color:var(--green-600)}
+.camp-status.active{background:var(--slate-100);color:var(--slate-500)}
+.camp-status.paused{background:rgba(244,63,94,.1);color:var(--rose-500)}
+.camp-status.monitoring{background:rgba(245,158,11,.1);color:var(--amber-500)}
+.camp-metrics{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.camp-metric-label{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--slate-400);font-weight:500;margin-bottom:4px}
+.camp-metric-val{font-size:18px;font-weight:700;letter-spacing:-.5px;display:flex;align-items:center;gap:6px}
+.camp-metric-val.pos{color:var(--platform-blue)}
+.camp-metric-val.neg{color:var(--rose-500)}
+.camp-footer{margin-top:16px;padding-top:16px;border-top:1px solid var(--slate-50);display:flex;justify-content:space-between;font-size:12px;color:var(--slate-500)}
+.camp-footer .mono{font-family:var(--font-mono);font-weight:500}
+
+.insight-card{background:linear-gradient(135deg,var(--navy-900),var(--slate-900));padding:24px;border-radius:32px;color:#fff;box-shadow:0 12px 32px rgba(10,25,47,.3);position:relative;overflow:hidden;margin-bottom:16px}
+.insight-glow{position:absolute;top:-48px;right:-48px;width:128px;height:128px;background:rgba(0,174,239,.2);border-radius:50%;filter:blur(48px);pointer-events:none}
+.insight-top{display:flex;align-items:flex-start;gap:16px;position:relative;z-index:1}
+.insight-icon{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border:1px solid rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.insight-icon svg{width:24px;height:24px;color:var(--platform-blue)}
+.insight-body{flex:1}
+.insight-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:4px}
+.insight-title{font-size:13px;font-weight:700;color:rgba(255,255,255,.9);letter-spacing:-.3px}
+.insight-conf{font-size:10px;font-weight:700;color:var(--platform-blue);background:rgba(0,174,239,.1);padding:2px 8px;border-radius:999px}
+.insight-desc{font-size:12px;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:16px}
+.insight-btn{width:100%;padding:12px;background:var(--platform-blue);color:#fff;border:none;border-radius:16px;font-size:12px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;box-shadow:0 4px 12px rgba(0,174,239,.2);transition:background .15s;font-family:var(--font-sans)}
+.insight-btn:hover{background:var(--platform-blue-dark)}
+
+.artf-dark-card{background:var(--navy-900);padding:24px;border-radius:32px;color:#fff;box-shadow:0 12px 24px rgba(10,25,47,.2);position:relative;overflow:hidden}
+.artf-dark-card .glow{position:absolute;top:-48px;right:-48px;width:96px;height:96px;background:rgba(0,174,239,.1);border-radius:50%;filter:blur(32px)}
+.artf-dark-card .icon-box{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,.1);display:flex;align-items:center;justify-content:center}
+.artf-dark-card .icon-box svg{width:16px;height:16px;color:var(--platform-blue)}
+.artf-dark-card h3{font-size:13px;font-weight:700;margin-bottom:8px}
+.artf-dark-card p{font-size:11px;color:rgba(255,255,255,.6);line-height:1.6;margin-bottom:12px}
+.artf-tag{display:inline-block;padding:2px 8px;background:rgba(255,255,255,.1);border-radius:4px;font-size:9px;font-weight:700;color:rgba(255,255,255,.8);margin-right:6px}
+
+.cross-channel-card{background:#fff;border:1px solid var(--slate-100);padding:24px;border-radius:32px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.cross-stat{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--slate-50)}
+.cross-stat:last-child{border-bottom:none}
+.cross-stat-label{font-size:12px;color:var(--slate-400);font-weight:500}
+.cross-stat-val{font-size:12px;font-weight:700}
+
+.predict-card{background:rgba(0,174,239,.05);border:1px solid rgba(0,174,239,.1);padding:24px;border-radius:32px}
+.predict-icon{width:32px;height:32px;border-radius:50%;background:var(--platform-blue);display:flex;align-items:center;justify-content:center;margin-bottom:12px}
+.predict-icon svg{width:16px;height:16px;color:#fff}
+.predict-title{font-size:13px;font-weight:700;color:var(--slate-900);margin-bottom:8px}
+.predict-desc{font-size:12px;color:var(--slate-500);line-height:1.6}
+.predict-link{margin-top:16px;display:inline-flex;align-items:center;gap:4px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--platform-blue);cursor:pointer;transition:gap .15s}
+.predict-link:hover{gap:8px}
+
+.narrative{position:relative;min-height:calc(100vh - 80px);background:var(--navy-900);border-radius:40px;overflow:hidden;color:#fff;display:grid;grid-template-columns:1fr 1fr}
+.narrative-glow1{position:absolute;top:25%;left:25%;width:384px;height:384px;background:rgba(0,174,239,.1);border-radius:50%;filter:blur(120px);animation:pulse 4s infinite}
+.narrative-glow2{position:absolute;bottom:25%;right:25%;width:384px;height:384px;background:rgba(168,85,247,.1);border-radius:50%;filter:blur(120px);animation:pulse 4s 1s infinite}
+.narrative-header{position:absolute;top:32px;left:32px;right:32px;display:flex;justify-content:space-between;z-index:20}
+.narr-badge{padding:4px 12px;background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:999px;border:1px solid rgba(255,255,255,.1);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;display:flex;align-items:center;gap:8px}
+.narr-badge-dot{width:6px;height:6px;background:var(--platform-blue);border-radius:50%;animation:pulse 2s infinite}
+.narr-ctrl{padding:12px;background:rgba(255,255,255,.1);backdrop-filter:blur(8px);border-radius:16px;border:1px solid rgba(255,255,255,.1);cursor:pointer;color:#fff;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.narr-ctrl:hover{background:rgba(255,255,255,.2)}
+.narr-ctrl.active{background:var(--platform-blue);border-color:var(--platform-blue)}
+.narrative-left{padding:48px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:10}
+.narrative-chart-box{background:rgba(255,255,255,.05);backdrop-filter:blur(16px);border:1px solid rgba(255,255,255,.1);padding:32px;border-radius:40px;box-shadow:0 12px 48px rgba(0,0,0,.2)}
+.narr-step-tag{font-size:10px;font-weight:700;color:var(--platform-blue);text-transform:uppercase;letter-spacing:2px;margin-bottom:24px;display:flex;justify-content:space-between;align-items:center}
+.narr-step-tag svg{width:16px;height:16px;color:var(--platform-blue)}
+.narrative-right{padding:48px;display:flex;flex-direction:column;justify-content:center;position:relative;z-index:10;background:linear-gradient(to left,rgba(10,25,47,.8),transparent)}
+.narr-title{font-size:36px;font-weight:700;line-height:1.15;letter-spacing:-1px;margin-bottom:16px}
+.narr-desc{font-size:16px;color:rgba(255,255,255,.6);line-height:1.7;font-weight:300}
+.narr-dots{display:flex;gap:8px;margin-top:32px}
+.narr-dot{height:4px;border-radius:2px;cursor:pointer;transition:all .5s}
+.narr-dot.active{width:48px;background:var(--platform-blue)}
+.narr-dot.inactive{width:16px;background:rgba(255,255,255,.2)}
+.narr-narrator{display:flex;align-items:center;gap:12px;padding:16px;background:rgba(0,174,239,.1);border:1px solid rgba(0,174,239,.2);border-radius:16px;margin-top:24px}
+.narr-narrator-bars{display:flex;gap:4px}
+.narr-narrator-bar{width:4px;border-radius:2px;background:var(--platform-blue);animation:nbar .5s ease-in-out infinite alternate}
+.narr-narrator-bar:nth-child(1){height:8px;animation-delay:0s}
+.narr-narrator-bar:nth-child(2){height:16px;animation-delay:.1s}
+.narr-narrator-bar:nth-child(3){height:8px;animation-delay:.2s}
+.narr-narrator-bar:nth-child(4){height:12px;animation-delay:.3s}
+@keyframes nbar{to{height:16px}}
+.narr-narrator-text{font-size:11px;font-weight:700;color:var(--platform-blue);text-transform:uppercase;letter-spacing:1.5px}
+.narrative-scroll-hint{position:absolute;bottom:32px;left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:8px;color:rgba(255,255,255,.4);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px}
+
+.incr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;max-width:640px;margin:32px auto 0}
+.incr-card{padding:24px;background:var(--slate-50);border-radius:24px;border:1px solid var(--slate-100);text-align:center}
+.incr-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--slate-400);margin-bottom:8px}
+.incr-val{font-size:20px;font-weight:700;color:var(--platform-blue)}
+.incr-chart{height:120px;margin-top:12px}
+
+.placeholder-view{display:flex;align-items:center;justify-content:center;height:256px;background:#fff;border-radius:40px;border:1px solid var(--slate-100);color:var(--slate-400);font-weight:500;font-size:14px}
+
+.exp-card{background:#fff;border:1px solid var(--slate-100);padding:48px;border-radius:40px;text-align:center;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.exp-icon{width:80px;height:80px;background:rgba(0,174,239,.1);border-radius:24px;display:flex;align-items:center;justify-content:center;margin:0 auto 24px}
+.exp-icon svg{width:40px;height:40px;color:var(--platform-blue)}
+.exp-title{font-size:24px;font-weight:700;color:var(--slate-900);margin-bottom:8px}
+.exp-desc{font-size:14px;color:var(--slate-500);max-width:400px;margin:0 auto 24px}
+.exp-btn{padding:16px 32px;background:var(--platform-blue);color:#fff;border:none;border-radius:16px;font-size:14px;font-weight:700;cursor:pointer;box-shadow:0 4px 12px rgba(0,174,239,.2);font-family:var(--font-sans);transition:background .15s}
+.exp-btn:hover{background:var(--platform-blue-dark)}
+
+.ret-table{width:100%;border-collapse:collapse;font-size:12px}
+.ret-table th{text-align:left;padding:8px 12px;font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.8px;color:var(--slate-400);border-bottom:1px solid var(--slate-100)}
+.ret-table td{padding:10px 12px;border-bottom:1px solid var(--slate-50);color:var(--slate-600)}
+.ret-table .pos{color:var(--platform-blue);font-weight:700}
+.ret-table .neg{color:var(--rose-500);font-weight:700}
+
+.agent-pipeline-item{display:flex;align-items:center;gap:16px;padding:16px;background:var(--slate-50);border:1px solid var(--slate-100);border-radius:16px}
+.agent-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0}
+.agent-dot.on{background:var(--green-500)}
+.agent-dot.off{background:var(--slate-300)}
+.agent-name{font-size:13px;font-weight:600;color:var(--slate-900)}
+.agent-desc{font-size:11px;color:var(--slate-400)}
+
+.log-item{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--slate-50);font-size:12px}
+.log-time{color:var(--slate-400);font-family:var(--font-mono);min-width:44px}
+.log-agent{color:var(--platform-blue);font-weight:600;min-width:120px}
+.log-action{color:var(--slate-600);flex:1}
+
+.alert-bar{padding:12px 16px;border-radius:12px;border-left:3px solid;font-size:12px;color:var(--slate-600);margin-bottom:8px;background:var(--slate-50)}
+.alert-bar.warn{border-color:var(--amber-500)}
+.alert-bar.info{border-color:var(--slate-300)}
+.alert-bar.rec{border-color:var(--platform-blue)}
+
+.agent-orb{position:fixed;bottom:32px;right:32px;z-index:50;width:64px;height:64px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;overflow:hidden;box-shadow:0 12px 32px rgba(0,174,239,.3)}
+.agent-orb-bg{position:absolute;inset:0;background:linear-gradient(135deg,var(--platform-blue),#2563eb,var(--navy-900));background-size:400% 400%;animation:grad 15s ease infinite}
+@keyframes grad{0%,100%{background-position:left top}50%{background-position:right bottom}}
+.agent-orb-glass{position:absolute;inset:0;background:rgba(255,255,255,.1);backdrop-filter:blur(4px);border:1px solid rgba(255,255,255,.2);border-radius:50%}
+.agent-orb-pulse{position:absolute;inset:-4px;border-radius:50%;background:rgba(0,174,239,.4);animation:orbPulse 2s ease-out infinite}
+@keyframes orbPulse{0%{transform:scale(1);opacity:.5}100%{transform:scale(1.4);opacity:0}}
+.agent-orb svg{width:28px;height:28px;color:#fff;position:relative;z-index:2}
+.agent-orb-notif{position:absolute;top:12px;right:12px;width:12px;height:12px;background:var(--green-500);border-radius:50%;border:2px solid #fff;z-index:3}
+
+.chat-overlay{position:fixed;inset:0;z-index:300;opacity:0;pointer-events:none;transition:opacity .2s}
+.chat-overlay.open{opacity:1;pointer-events:auto}
+.chat-panel{position:fixed;bottom:112px;right:32px;width:400px;height:600px;background:rgba(255,255,255,.8);backdrop-filter:blur(32px);border:1px solid var(--slate-200);box-shadow:0 12px 48px rgba(0,0,0,.12);border-radius:24px;z-index:310;display:flex;flex-direction:column;overflow:hidden;transform:scale(.95) translateY(20px);opacity:0;pointer-events:none;transition:all .2s}
+.chat-panel.open{transform:scale(1) translateY(0);opacity:1;pointer-events:auto}
+.chat-head{padding:16px;border-bottom:1px solid var(--slate-100);display:flex;align-items:center;justify-content:space-between;background:rgba(255,255,255,.5)}
+.chat-head-left{display:flex;align-items:center;gap:12px}
+.chat-head-icon{width:32px;height:32px;border-radius:50%;background:var(--platform-blue);display:flex;align-items:center;justify-content:center}
+.chat-head-icon-dot{width:8px;height:8px;background:#fff;border-radius:50%;animation:pulse 2s infinite}
+.chat-head-title{font-size:13px;font-weight:600;color:var(--slate-900)}
+.chat-head-sub{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:var(--slate-500);font-weight:500}
+.chat-close{background:none;border:none;padding:6px;cursor:pointer;color:var(--slate-400);border-radius:8px;transition:background .15s}
+.chat-close:hover{background:var(--slate-100)}
+.chat-msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:16px}
+.chat-msg{max-width:85%;display:flex;flex-direction:column}
+.chat-msg.user{align-self:flex-end;align-items:flex-end}
+.chat-msg.assistant{align-self:flex-start;align-items:flex-start}
+.chat-bubble{padding:12px 16px;border-radius:16px;font-size:13px;line-height:1.6}
+.chat-msg.user .chat-bubble{background:var(--platform-blue);color:#fff;border-top-right-radius:4px;box-shadow:0 4px 12px rgba(0,174,239,.2)}
+.chat-msg.assistant .chat-bubble{background:#fff;border:1px solid var(--slate-100);color:var(--slate-800);border-top-left-radius:4px;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.chat-time{font-size:10px;color:var(--slate-400);margin-top:4px;padding:0 4px}
+.chat-input-area{padding:16px;background:rgba(255,255,255,.5);border-top:1px solid var(--slate-100)}
+.chat-input-wrap{position:relative}
+.chat-input{width:100%;background:var(--slate-50);border:1px solid var(--slate-200);border-radius:16px;padding:12px 48px 12px 16px;font-size:13px;color:var(--slate-900);font-family:var(--font-sans);outline:none;transition:all .2s}
+.chat-input:focus{border-color:var(--platform-blue);box-shadow:0 0 0 3px rgba(0,174,239,.1)}
+.chat-send{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:32px;height:32px;border-radius:12px;background:var(--platform-blue);border:none;color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:background .15s}
+.chat-send:hover{background:var(--platform-blue-dark)}
+.chat-chips{display:flex;gap:8px;margin-top:12px;overflow-x:auto;padding-bottom:4px}
+.chat-chips::-webkit-scrollbar{display:none}
+.chat-chip{white-space:nowrap;padding:6px 12px;background:var(--slate-100);border:none;border-radius:999px;font-size:11px;font-weight:500;color:var(--slate-600);cursor:pointer;font-family:var(--font-sans);transition:all .15s}
+.chat-chip:hover{background:var(--slate-200)}
+
+.modal-overlay{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;padding:16px;opacity:0;pointer-events:none;transition:opacity .2s}
+.modal-overlay.open{opacity:1;pointer-events:auto}
+.modal-backdrop{position:absolute;inset:0;background:rgba(15,23,42,.4);backdrop-filter:blur(4px)}
+.modal-box{position:relative;width:100%;max-width:420px;background:#fff;border-radius:40px;box-shadow:0 24px 64px rgba(0,0,0,.15);overflow:hidden;transform:scale(.9) translateY(20px);transition:transform .2s}
+.modal-overlay.open .modal-box{transform:scale(1) translateY(0)}
+.modal-inner{padding:32px}
+.modal-icon{width:64px;height:64px;background:rgba(0,174,239,.1);border-radius:24px;display:flex;align-items:center;justify-content:center;margin-bottom:24px}
+.modal-icon svg{width:32px;height:32px;color:var(--platform-blue)}
+.modal-title{font-size:24px;font-weight:700;color:var(--slate-900);margin-bottom:8px}
+.modal-desc{font-size:13px;color:var(--slate-500);line-height:1.6;margin-bottom:24px}
+.modal-impact{background:var(--slate-50);border-radius:16px;padding:16px;display:flex;gap:12px;align-items:flex-start;margin-bottom:32px}
+.modal-impact svg{width:20px;height:20px;color:var(--platform-blue);flex-shrink:0;margin-top:2px}
+.modal-impact-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--slate-400);margin-bottom:4px}
+.modal-impact-val{font-size:13px;font-weight:600;color:var(--slate-700)}
+.modal-btns{display:flex;gap:12px}
+.modal-btn{flex:1;padding:16px;border-radius:16px;font-size:13px;font-weight:700;cursor:pointer;border:none;transition:all .15s;font-family:var(--font-sans)}
+.modal-btn-cancel{background:var(--slate-100);color:var(--slate-600)}
+.modal-btn-cancel:hover{background:var(--slate-200)}
+.modal-btn-confirm{background:var(--platform-blue);color:#fff;box-shadow:0 4px 12px rgba(0,174,239,.2)}
+.modal-btn-confirm:hover{background:var(--platform-blue-dark)}
+
+@media(max-width:1200px){.dash-grid{grid-template-columns:1fr}}
+@media(max-width:900px){.camp-grid{grid-template-columns:1fr}.sidebar{display:none}.main{margin-left:0}}
+</style>
+</head>
+<body>
+
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-logo"><div class="sidebar-logo-dot"></div></div>
+    <span class="sidebar-title">LiftLine</span>
+  </div>
+  <nav class="nav-list">
+    <button class="nav-item active" data-view="dashboard">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+      Dashboard
+    </button>
+    <button class="nav-item" data-view="narrative">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 3h6a4 4 0 014 4v14a3 3 0 00-3-3H2z"/><path d="M22 3h-6a4 4 0 00-4 4v14a3 3 0 013-3h7z"/></svg>
+      Narrative
+    </button>
+    <button class="nav-item" data-view="incrementality">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      Incrementality
+    </button>
+    <button class="nav-item" data-view="artf-agents">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+      ARTF Agents
+    </button>
+    <button class="nav-item" data-view="platform-internal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+      Platform Internal
+    </button>
+    <button class="nav-item" data-view="experiments">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+      Experiments
+    </button>
+    <button class="nav-item" data-view="settings">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 010 2.83 2 2 0 01-2.83 0l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09A1.65 1.65 0 009 19.4a1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06A1.65 1.65 0 004.68 15a1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09A1.65 1.65 0 004.6 9a1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06A1.65 1.65 0 009 4.68a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06A1.65 1.65 0 0019.4 9a1.65 1.65 0 001.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1z"/></svg>
+      Settings
+    </button>
+  </nav>
+  <div class="sidebar-footer">
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 015.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+      Support
+    </button>
+    <button class="nav-item">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      Logout
+    </button>
+    <div class="sidebar-branding">
+      <span>Built on</span>
+      <span class="platform-mark">PLATFORM</span>
+      <span>Technology</span>
+    </div>
+  </div>
+</aside>
+
+<div class="main">
+  <header class="main-header">
+    <div style="display:flex;align-items:flex-start;justify-content:space-between">
+      <div>
+        <div class="main-header-top">
+          <div class="header-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+            Real-time Intelligence
+          </div>
+          <div class="header-tag-sep"></div>
+          <div class="header-artf"><span class="header-artf-dot"></span>IAB ARTF COMPLIANT</div>
+        </div>
+        <div class="main-title" id="viewTitle">Dashboard</div>
+      </div>
+      <div class="header-actions">
+        <div class="header-pill-group">
+          <button class="header-pill active">Last 30 Days</button>
+          <button class="header-pill">Quarterly</button>
+        </div>
+        <button class="header-btn" title="Filter">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="22 3 2 3 10 12.46 10 19 14 21 14 12.46 22 3"/></svg>
+        </button>
+        <button class="header-btn header-btn-text" onclick="switchView('narrative')">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Play Story
+        </button>
+        <button class="header-btn header-btn-text header-btn-blue">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          New Experiment
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <div class="main-content">
+    <!-- DASHBOARD -->
+    <div class="view active" id="view-dashboard">
+      <div class="dash-grid">
+        <div class="dash-main">
+          <div class="card">
+            <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:32px">
+              <div>
+                <div class="card-title">Causal Impact Analysis</div>
+                <div class="card-sub">Quantifying true incremental value vs. counterfactual baseline</div>
+              </div>
+              <div class="lift-hero">
+                <div class="lift-hero-val" id="liftHero">+20.4%</div>
+                <div class="lift-hero-label">Total Incremental Lift</div>
+              </div>
+            </div>
+            <div class="chart-wrap"><canvas id="chartCausal"></canvas></div>
+            <div class="slider-area">
+              <div class="slider-row">
+                <span class="slider-label">Scenario Simulation: Spend Shift</span>
+                <span class="slider-val" id="sliderVal">Current Budget</span>
+              </div>
+              <input type="range" id="spendSlider" min="-50" max="100" value="0" step="5">
+              <div class="slider-ticks"><span>Conservative (-50%)</span><span>Current Budget</span><span>Aggressive (+100%)</span></div>
+            </div>
+          </div>
+
+          <section>
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:24px">
+              <div class="card-title">Tactical Performance</div>
+              <a href="#" style="font-size:12px;font-weight:700;color:var(--platform-blue);text-decoration:none;display:flex;align-items:center;gap:4px">View All Campaigns <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="9 18 15 12 9 6"/></svg></a>
+            </div>
+            <div class="camp-grid" id="campGrid"></div>
+          </section>
+        </div>
+
+        <div class="dash-side">
+          <section>
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:16px">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="var(--platform-blue)" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+              <span class="card-title">Agentic Insights</span>
+            </div>
+            <div id="insightList"></div>
+          </section>
+
+          <div class="artf-dark-card">
+            <div class="glow"></div>
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;position:relative;z-index:1">
+              <div class="icon-box"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+              <h3>ARTF Framework Integration</h3>
+            </div>
+            <p>LiftLine is built on the IAB Tech Lab Agentic Advertising framework (ARTF). All causal inferences are cross-validated by independent agentic nodes, providing a zero-bias environment for performance measurement.</p>
+            <div style="position:relative;z-index:1"><span class="artf-tag">NODE_VERIFIED</span><span class="artf-tag">ZERO_BIAS_PROTOCOL</span></div>
+          </div>
+
+          <div class="cross-channel-card">
+            <div class="card-title" style="margin-bottom:16px;font-size:13px">Cross-Channel Learning</div>
+            <div id="crossChannelStats"></div>
+          </div>
+
+          <div class="predict-card">
+            <div class="predict-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+            <div class="predict-title">Predictive Signal</div>
+            <div class="predict-desc">Our agent has identified a correlation between <strong style="color:var(--platform-blue)">social sentiment</strong> and <strong style="color:var(--platform-blue)">campaign lift</strong>. Preparing a &ldquo;What-if&rdquo; scenario for next week&rsquo;s budget shift.</div>
+            <div class="predict-link">Learn More <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/></svg></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- NARRATIVE -->
+    <div class="view" id="view-narrative">
+      <div class="narrative">
+        <div class="narrative-glow1"></div>
+        <div class="narrative-glow2"></div>
+        <div class="narrative-header">
+          <div class="narr-badge"><span class="narr-badge-dot"></span>Immersive Narrative Mode</div>
+          <div style="display:flex;gap:8px">
+            <button class="narr-ctrl" id="narrPlay"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg></button>
+            <button class="narr-ctrl" id="narrNarrate"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 010 14.14M15.54 8.46a5 5 0 010 7.07"/></svg></button>
+          </div>
+        </div>
+        <div class="narrative-left">
+          <div class="narrative-chart-box">
+            <div class="narr-step-tag"><span id="narrStepTag">Step 1 of 4</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg></div>
+            <div class="chart-wrap" style="height:320px"><canvas id="chartNarrative"></canvas></div>
+          </div>
+        </div>
+        <div class="narrative-right">
+          <div style="max-width:400px">
+            <div class="narr-title" id="narrTitle"></div>
+            <div class="narr-desc" id="narrDesc"></div>
+            <div class="narr-dots" id="narrDots"></div>
+            <div id="narrNarratorBox" style="display:none">
+              <div class="narr-narrator">
+                <div class="narr-narrator-bars"><div class="narr-narrator-bar"></div><div class="narr-narrator-bar"></div><div class="narr-narrator-bar"></div><div class="narr-narrator-bar"></div></div>
+                <div class="narr-narrator-text">AI Narrator Active</div>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="narrative-scroll-hint">Scroll to Explore <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg></div>
+      </div>
+    </div>
+
+    <!-- INCREMENTALITY -->
+    <div class="view" id="view-incrementality">
+      <div class="card" style="text-align:center;padding:48px">
+        <div class="exp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg></div>
+        <div class="exp-title">Advanced Incrementality Lab</div>
+        <div class="exp-desc">Per-product causal impact models. Deep-dive into each Mars campaign's true incremental contribution at Asda.</div>
+        <div class="incr-grid" id="incrGrid"></div>
+      </div>
+    </div>
+
+    <!-- ARTF AGENTS -->
+    <div class="view" id="view-artf-agents">
+      <div class="dash-grid">
+        <div class="dash-main">
+          <div class="card">
+            <div class="card-title">ARTF Orchestrator Pipeline</div>
+            <div class="card-sub">End-to-end agent lifecycle from bid request to measurement</div>
+            <div id="agentPipeline" style="display:flex;flex-direction:column;gap:12px"></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Agent Decision Log</div>
+            <div class="card-sub">Recent agent actions and checkpoint approvals</div>
+            <div id="agentLog"></div>
+          </div>
+        </div>
+        <div class="dash-side">
+          <div class="card">
+            <div class="card-title" style="font-size:13px">Active Agents</div>
+            <div class="card-sub">ARTF framework node status</div>
+            <div id="agentStatusList"></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="font-size:13px">Pending Approvals</div>
+            <div class="card-sub">Human-in-the-loop checkpoints</div>
+            <div id="pendingApprovals"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PLATFORM INTERNAL -->
+    <div class="view" id="view-platform-internal">
+      <div class="dash-grid">
+        <div class="dash-main">
+          <div class="card">
+            <div class="card-title">Campaign Lift Summary</div>
+            <div class="card-sub">All Mars product campaigns at Asda</div>
+            <div class="chart-wrap" style="height:300px"><canvas id="chartPlatformBar"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title">Product Performance Table</div>
+            <div class="card-sub">Detailed metrics across all Mars products</div>
+            <table class="ret-table">
+              <thead><tr><th>Product</th><th>Campaign</th><th>Lift</th><th>Revenue</th><th>Confidence</th><th>Status</th></tr></thead>
+              <tbody id="platformTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+        <div class="dash-side">
+          <div class="card">
+            <div class="card-title" style="font-size:13px">Portfolio Health</div>
+            <div class="card-sub">Mars product revenue share</div>
+            <div class="chart-wrap"><canvas id="chartPlatformShare"></canvas></div>
+          </div>
+          <div class="card">
+            <div class="card-title" style="font-size:13px">Ops Alerts</div>
+            <div class="card-sub">Cross-campaign anomalies</div>
+            <div id="platformAlerts"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXPERIMENTS -->
+    <div class="view" id="view-experiments">
+      <div class="exp-card">
+        <div class="exp-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg></div>
+        <div class="exp-title">Experimentation Engine</div>
+        <div class="exp-desc">Launch A/B tests and hold-out groups with one click. Agentic ARTF framework ensures zero-bias results.</div>
+        <button class="exp-btn">Launch New Test</button>
+      </div>
+    </div>
+
+    <!-- SETTINGS -->
+    <div class="view" id="view-settings">
+      <div class="card">
+        <div class="card-title">Settings</div>
+        <div class="card-sub">Agent configuration and preferences</div>
+        <div style="padding:20px 0;color:var(--slate-500);font-size:13px;line-height:2">
+          <p><strong style="color:var(--slate-900)">Agent Mode:</strong> Autonomous with human-in-the-loop approval</p>
+          <p><strong style="color:var(--slate-900)">Measurement:</strong> Bayesian Causal Impact (90-day baseline)</p>
+          <p><strong style="color:var(--slate-900)">Currency:</strong> GBP (British Pounds)</p>
+          <p><strong style="color:var(--slate-900)">Advertiser:</strong> Mars Inc.</p>
+          <p><strong style="color:var(--slate-900)">Retailer:</strong> Asda</p>
+          <p><strong style="color:var(--slate-900)">Framework:</strong> IAB Tech Lab ARTF v1.0</p>
+          <p><strong style="color:var(--slate-900)">Data Source:</strong> fact_ab_test_daily with external enrichment</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Agent Orb -->
+<div class="agent-orb" id="agentOrb" title="LiftLine Intelligence">
+  <div class="agent-orb-bg"></div>
+  <div class="agent-orb-pulse" id="orbPulse"></div>
+  <div class="agent-orb-glass"></div>
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+  <div class="agent-orb-notif" id="orbNotif"></div>
+</div>
+
+<!-- Chat -->
+<div class="chat-overlay" id="chatOverlay"></div>
+<div class="chat-panel" id="chatPanel">
+  <div class="chat-head">
+    <div class="chat-head-left">
+      <div class="chat-head-icon"><div class="chat-head-icon-dot"></div></div>
+      <div>
+        <div class="chat-head-title">LiftLine Intelligence</div>
+        <div class="chat-head-sub">Always-on Agent</div>
+      </div>
+    </div>
+    <button class="chat-close" id="chatClose"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg></button>
+  </div>
+  <div class="chat-msgs" id="chatMessages"></div>
+  <div class="chat-input-area">
+    <div class="chat-input-wrap">
+      <input type="text" class="chat-input" id="chatInput" placeholder="Ask about lift, budget, or sentiment...">
+      <button class="chat-send" id="chatSend"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg></button>
+    </div>
+    <div class="chat-chips" id="chatChips"></div>
+  </div>
+</div>
+
+<!-- Approval Modal -->
+<div class="modal-overlay" id="approvalOverlay">
+  <div class="modal-backdrop" id="modalBackdrop"></div>
+  <div class="modal-box">
+    <div class="modal-inner">
+      <div class="modal-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+      <div class="modal-title">Approve Budget Shift</div>
+      <div class="modal-desc" id="modalDesc"></div>
+      <div class="modal-impact">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+        <div>
+          <div class="modal-impact-label">Projected Impact</div>
+          <div class="modal-impact-val" id="modalImpact"></div>
+        </div>
+      </div>
+      <div class="modal-btns">
+        <button class="modal-btn modal-btn-cancel" id="modalCancel">Cancel</button>
+        <button class="modal-btn modal-btn-confirm" id="modalConfirm">Approve Change</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+var DATA=null,charts={},activeView='dashboard',activeCampIdx=0;
+var C={blue:'#00AEEF',green:'#22c55e',amber:'#f59e0b',rose:'#f43f5e',slate100:'#f1f5f9',slate50:'#f8fafc',grid:'#f1f5f9'};
+var tick={color:'#94a3b8',font:{size:10,family:'Inter'}};
+
+function fmt(n,cur){return new Intl.NumberFormat('en-GB',{style:'currency',currency:cur||'GBP',maximumFractionDigits:0}).format(n)}
+function pct(n){return(n>=0?'+':'')+n.toFixed(1)+'%'}
+function prob(p){return(p*100).toFixed(0)+'%'}
+function kill(id){if(charts[id]){charts[id].destroy();delete charts[id]}}
+
+var PRODUCTS={
+  "M&M's":'Peanut Chocolate','Mars Bars':'Nougat & Caramel','Snickers':'Nut Bar',
+  'Twix':'Biscuit Bar','Maltesers':'Malt Balls','Milky Way':'Light Bar'
+};
+function brandName(c){return c.meta.campaign_name.split(' \u2013 ')[0]}
+function brandCat(c){return PRODUCTS[brandName(c)]||'Confectionery'}
+
+var STORY_STEPS=[
+  {title:'The Baseline Reality',desc:'Before we look at the lift, let\u2019s establish the ground truth. Your business has a natural rhythm\u2014seasonal peaks and troughs that happen regardless of ad spend.'},
+  {title:'The Intervention',desc:'When the M&M\u2019s Easter Campaign launched at Asda, actual revenue began diverging from the predicted counterfactual. This gap is the campaign\u2019s true incremental contribution.'},
+  {title:'The Incremental Truth',desc:'This gap isn\u2019t just growth\u2014it\u2019s incremental lift. By isolating causal impact through Bayesian structural time-series, we can quantify that this campaign delivered genuine incremental value.'},
+  {title:'The Sentiment Signal',desc:'Why is this happening? Our agent detected a 15% uptick in brand favourability in social transcripts, perfectly correlating with the Easter campaign lift spike.'}
+];
+
+var SUGGESTIONS=['Why did lift drop?','Simulate budget shift','Sentiment analysis'];
+
+fetch('/static/causal_impact_data.json').then(function(r){return r.json()}).then(function(d){
+  DATA=d;
+  buildDashboard();
+  buildIncrementality();
+  buildArtfAgents();
+  buildPlatformInternal();
+  initChat();
+  initNarrative();
+}).catch(function(e){console.error('Data load failed:',e)});
+
+document.querySelectorAll('.nav-item[data-view]').forEach(function(el){
+  el.addEventListener('click',function(){switchView(this.getAttribute('data-view'))});
+});
+
+function switchView(view){
+  activeView=view;
+  document.querySelectorAll('.nav-item[data-view]').forEach(function(n){n.classList.toggle('active',n.getAttribute('data-view')===view)});
+  document.querySelectorAll('.view').forEach(function(v){v.classList.remove('active')});
+  var viewEl=document.getElementById('view-'+view);
+  if(viewEl)viewEl.classList.add('active');
+  var titles={dashboard:'Dashboard',narrative:'Narrative',incrementality:'Incrementality Lab','artf-agents':'ARTF Agents','platform-internal':'Platform Internal',experiments:'Experiments',settings:'Settings'};
+  document.getElementById('viewTitle').textContent=titles[view]||view;
+  if(view==='narrative'&&DATA)setTimeout(function(){renderNarrStep()},50);
+  if(view==='platform-internal'&&DATA)setTimeout(function(){buildPlatformInternal()},50);
+}
+
+function buildDashboard(){
+  var camp=DATA.campaigns[0];
+  var s=camp.causal_impact_summary;
+  document.getElementById('liftHero').textContent=pct(s.pct_lift);
+  buildCausalChart(camp,'chartCausal');
+  buildCampaignCards();
+  buildInsights();
+  buildCrossChannel();
+  initSpendSlider();
+}
+
+function buildCausalChart(camp,canvasId){
+  kill(canvasId);
+  var pre=camp.rows.filter(function(r){return r.data_source==='pre_ab'});
+  var post=camp.rows.filter(function(r){return r.data_source!=='pre_ab'});
+  var labels=pre.map(function(r){return r.event_ts}).concat(post.map(function(r){return r.event_ts}));
+  var actual=pre.map(function(r){return r.pre_sale_amount}).concat(post.map(function(r){return r.sale_amount_total}));
+  var predicted=pre.map(function(){return null}).concat(post.map(function(r){return r.counterfactual}));
+  var upper=pre.map(function(){return null}).concat(post.map(function(r){return r.ci_upper}));
+  var lower=pre.map(function(){return null}).concat(post.map(function(r){return r.ci_lower}));
+  charts[canvasId]=new Chart(document.getElementById(canvasId).getContext('2d'),{
+    type:'line',
+    data:{labels:labels,datasets:[
+      {label:'Actual Performance',data:actual,borderColor:C.blue,backgroundColor:'rgba(0,174,239,.08)',fill:true,borderWidth:2.5,pointRadius:0,tension:.3},
+      {label:'Counterfactual',data:predicted,borderColor:'#94a3b8',borderWidth:1.5,pointRadius:0,tension:.3,fill:false},
+      {label:'Upper CI',data:upper,borderColor:'transparent',backgroundColor:'rgba(0,174,239,.04)',fill:'+1',pointRadius:0,tension:.3},
+      {label:'Lower CI',data:lower,borderColor:'transparent',backgroundColor:'transparent',fill:false,pointRadius:0,tension:.3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,animation:{duration:600},
+      plugins:{legend:{position:'top',align:'end',labels:{color:'#94a3b8',font:{size:10,family:'Inter'},boxWidth:10,boxHeight:2,padding:16,filter:function(item){return item.text==='Actual Performance'||item.text==='Counterfactual'}}},
+        tooltip:{mode:'index',intersect:false,backgroundColor:'rgba(255,255,255,.95)',titleColor:'#0f172a',bodyColor:'#64748b',borderColor:'#e2e8f0',borderWidth:1,padding:12,cornerRadius:12,titleFont:{size:11,weight:'bold',family:'Inter'},bodyFont:{size:11,family:'Inter'},
+          callbacks:{label:function(ctx){if(ctx.datasetIndex>1)return null;return ctx.dataset.label+': '+fmt(ctx.raw)},
+            afterBody:function(items){if(items.length>=2&&items[0].raw!=null&&items[1].raw!=null){var lift=items[0].raw-items[1].raw;return['\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500\u2500','Incremental Lift: +'+fmt(lift)]}return[]}}}},
+      scales:{x:{ticks:Object.assign({},tick,{maxTicksLimit:8}),grid:{color:C.grid,drawBorder:false}},
+        y:{ticks:Object.assign({},tick,{callback:function(v){return '\u00a3'+(v/1000).toFixed(0)+'k'}}),grid:{color:C.grid,drawBorder:false}}}
+    }
+  });
+}
+
+function buildCampaignCards(){
+  var grid=document.getElementById('campGrid');grid.innerHTML='';
+  DATA.campaigns.forEach(function(c,i){
+    var s=c.causal_impact_summary;
+    var isPos=s.pct_lift>=0;
+    var status=s.pct_lift>3?'optimizing':(s.pct_lift>0?'active':(s.pct_lift>-2?'monitoring':'paused'));
+    var statusLabel=s.pct_lift>3?'Optimizing':(s.pct_lift>0?'Active':(s.pct_lift>-2?'Monitoring':'Paused'));
+    var d=document.createElement('div');d.className='camp-card'+(i===activeCampIdx?' active':'');
+
+    var top=document.createElement('div');top.className='camp-top';
+    var info=document.createElement('div');info.className='camp-info';
+    var icon=document.createElement('div');icon.className='camp-icon '+(status==='optimizing'?'opt':'default');
+    icon.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>';
+    var nameWrap=document.createElement('div');
+    var nm=document.createElement('div');nm.className='camp-name';nm.textContent=brandName(c);
+    var ch=document.createElement('div');ch.className='camp-channel';ch.textContent=brandCat(c);
+    nameWrap.appendChild(nm);nameWrap.appendChild(ch);
+    info.appendChild(icon);info.appendChild(nameWrap);
+    var st=document.createElement('div');st.className='camp-status '+status;st.textContent=statusLabel;
+    top.appendChild(info);top.appendChild(st);d.appendChild(top);
+
+    var met=document.createElement('div');met.className='camp-metrics';
+    var liftBox=document.createElement('div');
+    var ll=document.createElement('div');ll.className='camp-metric-label';ll.textContent='Incremental Lift';
+    var lv=document.createElement('div');lv.className='camp-metric-val '+(isPos?'pos':'neg');
+    lv.textContent=pct(s.pct_lift)+' ';
+    var trendSvg=document.createElementNS('http://www.w3.org/2000/svg','svg');trendSvg.setAttribute('width','16');trendSvg.setAttribute('height','16');trendSvg.setAttribute('viewBox','0 0 24 24');trendSvg.setAttribute('fill','none');trendSvg.setAttribute('stroke','currentColor');trendSvg.setAttribute('stroke-width','2');
+    var trendPoly=document.createElementNS('http://www.w3.org/2000/svg','polyline');trendPoly.setAttribute('points',isPos?'23 6 13.5 15.5 8.5 10.5 1 18':'23 18 13.5 8.5 8.5 13.5 1 6');
+    trendSvg.appendChild(trendPoly);lv.appendChild(trendSvg);
+    liftBox.appendChild(ll);liftBox.appendChild(lv);
+    var confBox=document.createElement('div');
+    var cl=document.createElement('div');cl.className='camp-metric-label';cl.textContent='Confidence';
+    var cv=document.createElement('div');cv.className='camp-metric-val';cv.style.color='var(--slate-900)';cv.textContent=prob(s.prob_positive_effect);
+    confBox.appendChild(cl);confBox.appendChild(cv);
+    met.appendChild(liftBox);met.appendChild(confBox);d.appendChild(met);
+
+    var foot=document.createElement('div');foot.className='camp-footer';
+    var sp=document.createElement('span');sp.className='mono';sp.textContent=fmt(s.total_incremental);
+    var ro=document.createElement('span');ro.style.cssText='font-size:10px;font-weight:700;color:var(--slate-400)';ro.textContent='INCR REV';
+    foot.appendChild(sp);foot.appendChild(ro);d.appendChild(foot);
+
+    d.onclick=function(){
+      activeCampIdx=i;
+      buildCausalChart(DATA.campaigns[i],'chartCausal');
+      document.getElementById('liftHero').textContent=pct(DATA.campaigns[i].causal_impact_summary.pct_lift);
+      document.querySelectorAll('.camp-card').forEach(function(cc,j){cc.classList.toggle('active',j===i)});
+    };
+    grid.appendChild(d);
+  });
+}
+
+function buildInsights(){
+  var camp=DATA.campaigns[0];var s=camp.causal_impact_summary;
+  var insights=[
+    {title:'Detected Lift Plateau',desc:'Campaign "'+brandName(camp)+'" shows strong lift at '+pct(s.pct_lift)+'. Based on current decay patterns, reallocating 18% of budget to underperforming products is projected to increase total portfolio lift by 4.2%.',conf:96,action:'Simulate Scenarios'},
+    {title:'Sentiment Signal Detected',desc:'Unstructured data from social sentiment shows a 15% uptick in brand favourability for Mars products at Asda, correlating with the Easter campaign lift spike.',conf:88,action:null}
+  ];
+  var list=document.getElementById('insightList');list.innerHTML='';
+  insights.forEach(function(ins){
+    var d=document.createElement('div');d.className='insight-card';
+    var glow=document.createElement('div');glow.className='insight-glow';d.appendChild(glow);
+    var top=document.createElement('div');top.className='insight-top';
+    var ic=document.createElement('div');ic.className='insight-icon';
+    ic.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>';
+    var body=document.createElement('div');body.className='insight-body';
+    var hdr=document.createElement('div');hdr.className='insight-header';
+    var tt=document.createElement('div');tt.className='insight-title';tt.textContent=ins.title;
+    var cf=document.createElement('span');cf.className='insight-conf';cf.textContent=ins.conf+'% CONFIDENCE';
+    hdr.appendChild(tt);hdr.appendChild(cf);body.appendChild(hdr);
+    var ds=document.createElement('div');ds.className='insight-desc';ds.textContent=ins.desc;body.appendChild(ds);
+    if(ins.action){
+      var btn=document.createElement('button');btn.className='insight-btn';
+      btn.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>';
+      var btnLabel=document.createTextNode(ins.action+' ');btn.appendChild(btnLabel);
+      var btnArrow=document.createElement('span');btnArrow.innerHTML='<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>';btn.appendChild(btnArrow);
+      btn.onclick=openApproval;body.appendChild(btn);
+    }
+    top.appendChild(ic);top.appendChild(body);d.appendChild(top);list.appendChild(d);
+  });
+}
+
+function buildCrossChannel(){
+  var el=document.getElementById('crossChannelStats');el.innerHTML='';
+  var stats=[
+    {label:'Creative Fatigue',value:'Low',color:'var(--amber-500)'},
+    {label:'Channel Synergy',value:'In-Store + Display',color:'var(--platform-blue)'},
+    {label:'Lift Decay Rate',value:'0.3% / day',color:'var(--slate-500)'}
+  ];
+  stats.forEach(function(s){
+    var d=document.createElement('div');d.className='cross-stat';
+    var l=document.createElement('span');l.className='cross-stat-label';l.textContent=s.label;
+    var v=document.createElement('span');v.className='cross-stat-val';v.style.color=s.color;v.textContent=s.value;
+    d.appendChild(l);d.appendChild(v);el.appendChild(d);
+  });
+}
+
+function initSpendSlider(){
+  var slider=document.getElementById('spendSlider');
+  var valEl=document.getElementById('sliderVal');
+  slider.oninput=function(){
+    var v=parseInt(this.value);
+    var multiplier=1+(v/100);
+    valEl.textContent=v===0?'Current Budget':(v>0?'+'+v+'%':v+'%');
+    updateChartWithMultiplier(multiplier);
+  };
+}
+function updateChartWithMultiplier(m){
+  var camp=DATA.campaigns[activeCampIdx];
+  var pre=camp.rows.filter(function(r){return r.data_source==='pre_ab'});
+  var post=camp.rows.filter(function(r){return r.data_source!=='pre_ab'});
+  var actual=pre.map(function(r){return r.pre_sale_amount}).concat(post.map(function(r){
+    var base=r.counterfactual;var lift=(r.sale_amount_total-r.counterfactual)*m;
+    return base+lift;
+  }));
+  var ch=charts['chartCausal'];
+  if(ch){ch.data.datasets[0].data=actual;ch.update('none')}
+  var lastPost=post[post.length-1];if(lastPost){
+    var baseLift=lastPost.sale_amount_total-lastPost.counterfactual;
+    var newLift=baseLift*m;var newPct=(newLift/lastPost.counterfactual*100);
+    document.getElementById('liftHero').textContent=pct(newPct);
+  }
+}
+
+function buildIncrementality(){
+  var grid=document.getElementById('incrGrid');grid.innerHTML='';
+  DATA.campaigns.forEach(function(c){
+    var s=c.causal_impact_summary;
+    var d=document.createElement('div');d.className='incr-card';
+    var l=document.createElement('div');l.className='incr-label';l.textContent=brandName(c);
+    var v=document.createElement('div');v.className='incr-val';v.textContent=pct(s.pct_lift);
+    d.appendChild(l);d.appendChild(v);grid.appendChild(d);
+  });
+}
+
+function buildArtfAgents(){
+  var pipeline=[
+    {name:'Bid Request Ingestion',status:'active',desc:'Processing incoming bid requests from Asda retail media'},
+    {name:'Causal Inference Engine',status:'active',desc:'Running Bayesian structural time-series on Mars product campaigns'},
+    {name:'Budget Optimisation Agent',status:'active',desc:'Cross-product reallocation recommendations'},
+    {name:'Measurement Validator',status:'idle',desc:'Zero-bias cross-validation awaiting next checkpoint'}
+  ];
+  var pipeEl=document.getElementById('agentPipeline');pipeEl.innerHTML='';
+  pipeline.forEach(function(p){
+    var d=document.createElement('div');d.className='agent-pipeline-item';
+    var dot=document.createElement('div');dot.className='agent-dot '+(p.status==='active'?'on':'off');
+    var info=document.createElement('div');info.style.flex='1';
+    var nm=document.createElement('div');nm.className='agent-name';nm.textContent=p.name;
+    var ds=document.createElement('div');ds.className='agent-desc';ds.textContent=p.desc;
+    info.appendChild(nm);info.appendChild(ds);
+    var tag=document.createElement('span');tag.className='artf-tag';tag.textContent=p.status.toUpperCase();
+    d.appendChild(dot);d.appendChild(info);d.appendChild(tag);pipeEl.appendChild(d);
+  });
+
+  var logs=[
+    {time:'14:32',agent:'Budget Agent',action:'Recommended 18% reallocation from M&M\'s to Milky Way',status:'pending'},
+    {time:'14:15',agent:'Inference Engine',action:'Updated lift estimate for Snickers: +15.9%',status:'complete'},
+    {time:'13:58',agent:'Validator',action:'Cross-validated Mars Bars campaign, zero-bias confirmed',status:'complete'},
+    {time:'13:42',agent:'Budget Agent',action:'Flagged Milky Way negative lift, recommended pause',status:'approved'},
+    {time:'13:20',agent:'Inference Engine',action:'Completed daily batch for all 6 Mars products',status:'complete'}
+  ];
+  var logEl=document.getElementById('agentLog');logEl.innerHTML='';
+  logs.forEach(function(l){
+    var d=document.createElement('div');d.className='log-item';
+    var tm=document.createElement('span');tm.className='log-time';tm.textContent=l.time;
+    var ag=document.createElement('span');ag.className='log-agent';ag.textContent=l.agent;
+    var ac=document.createElement('span');ac.className='log-action';ac.textContent=l.action;
+    var st=document.createElement('span');st.className='camp-status '+(l.status==='complete'?'active':(l.status==='approved'?'optimizing':'monitoring'));st.textContent=l.status;
+    d.appendChild(tm);d.appendChild(ag);d.appendChild(ac);d.appendChild(st);logEl.appendChild(d);
+  });
+
+  var agents=[
+    {name:'Causal Inference Agent',status:'Running',uptime:'99.8%',lastAction:'2m ago'},
+    {name:'Budget Optimisation Agent',status:'Running',uptime:'99.5%',lastAction:'5m ago'},
+    {name:'Creative Fatigue Monitor',status:'Running',uptime:'98.2%',lastAction:'12m ago'},
+    {name:'Measurement Validator',status:'Idle',uptime:'100%',lastAction:'32m ago'}
+  ];
+  var statusEl=document.getElementById('agentStatusList');statusEl.innerHTML='';
+  agents.forEach(function(a){
+    var d=document.createElement('div');d.style.cssText='display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--slate-50)';
+    var left=document.createElement('div');
+    var nm=document.createElement('div');nm.style.cssText='font-size:12px;font-weight:600;color:var(--slate-900)';nm.textContent=a.name;
+    var sub=document.createElement('div');sub.style.cssText='font-size:10px;color:var(--slate-400)';sub.textContent='Uptime: '+a.uptime+' \u00b7 Last: '+a.lastAction;
+    left.appendChild(nm);left.appendChild(sub);
+    var st=document.createElement('span');st.className='camp-status '+(a.status==='Running'?'active':'monitoring');st.textContent=a.status;
+    d.appendChild(left);d.appendChild(st);statusEl.appendChild(d);
+  });
+
+  var approvals=[
+    {title:'Budget Reallocation: M&M\'s \u2192 Milky Way',desc:'Shift 18% of M&M\'s budget to underperforming Milky Way campaign'},
+    {title:'Pause Recommendation: Milky Way',desc:'Negative lift detected, agent recommends campaign pause'}
+  ];
+  var apprEl=document.getElementById('pendingApprovals');apprEl.innerHTML='';
+  approvals.forEach(function(a){
+    var d=document.createElement('div');d.style.cssText='padding:16px;background:var(--slate-50);border:1px solid var(--slate-100);border-radius:16px;margin-bottom:8px';
+    var tt=document.createElement('div');tt.style.cssText='font-size:12px;font-weight:600;color:var(--slate-900);margin-bottom:4px';tt.textContent=a.title;
+    var ds=document.createElement('div');ds.style.cssText='font-size:11px;color:var(--slate-400);margin-bottom:12px';ds.textContent=a.desc;
+    var btn=document.createElement('button');btn.className='insight-btn';btn.style.cssText='padding:8px;font-size:11px;border-radius:12px';btn.textContent='Review & Approve';btn.onclick=openApproval;
+    d.appendChild(tt);d.appendChild(ds);d.appendChild(btn);apprEl.appendChild(d);
+  });
+}
+
+function buildPlatformInternal(){
+  var sorted=DATA.campaigns.slice().sort(function(a,b){return b.causal_impact_summary.pct_lift-a.causal_impact_summary.pct_lift});
+  kill('chartPlatformBar');
+  var names=sorted.map(function(c){return brandName(c)});
+  var lifts=sorted.map(function(c){return c.causal_impact_summary.pct_lift});
+  var barColors=lifts.map(function(v){return v>=0?'rgba(0,174,239,.7)':'rgba(244,63,94,.7)'});
+  charts['chartPlatformBar']=new Chart(document.getElementById('chartPlatformBar').getContext('2d'),{
+    type:'bar',data:{labels:names,datasets:[{label:'Incremental Lift %',data:lifts,backgroundColor:barColors,borderRadius:8,barPercentage:.6}]},
+    options:{indexAxis:'y',responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{backgroundColor:'rgba(255,255,255,.9)',titleColor:'#0f172a',bodyColor:'#64748b',borderColor:'#e2e8f0',borderWidth:1,callbacks:{label:function(ctx){return pct(ctx.raw)}}}},
+      scales:{x:{ticks:Object.assign({},tick,{callback:function(v){return v+'%'}}),grid:{color:C.grid,drawBorder:false}},
+        y:{ticks:Object.assign({},tick),grid:{display:false}}}}
+  });
+
+  var tbody=document.getElementById('platformTableBody');tbody.innerHTML='';
+  sorted.forEach(function(c){
+    var s=c.causal_impact_summary;
+    var status=s.pct_lift>3?'Optimising':(s.pct_lift>0?'Active':(s.pct_lift>-2?'Monitoring':'Paused'));
+    var statusCls=s.pct_lift>3?'optimizing':(s.pct_lift>0?'active':(s.pct_lift>-2?'monitoring':'paused'));
+    var tr=document.createElement('tr');
+    var cells=[
+      {t:brandName(c),s:'font-weight:600;color:var(--slate-900)'},
+      {t:c.meta.campaign_name.split(' \u2013 ')[1]||''},
+      {t:pct(s.pct_lift),c:s.pct_lift>=0?'pos':'neg'},
+      {t:fmt(s.total_incremental)},
+      {t:prob(s.prob_positive_effect)}
+    ];
+    cells.forEach(function(f){var td=document.createElement('td');td.textContent=f.t;if(f.c)td.className=f.c;if(f.s)td.style.cssText=f.s;tr.appendChild(td)});
+    var stTd=document.createElement('td');var stSpan=document.createElement('span');stSpan.className='camp-status '+statusCls;stSpan.textContent=status;stTd.appendChild(stSpan);tr.appendChild(stTd);
+    tbody.appendChild(tr);
+  });
+
+  kill('chartPlatformShare');
+  var positiveCamps=DATA.campaigns.filter(function(c){return c.causal_impact_summary.total_incremental>0}).sort(function(a,b){return b.causal_impact_summary.total_incremental-a.causal_impact_summary.total_incremental});
+  var shareNames=positiveCamps.map(function(c){return brandName(c)});
+  var shareVals=positiveCamps.map(function(c){return c.causal_impact_summary.total_incremental});
+  var colors=['rgba(0,174,239,.7)','rgba(34,197,94,.7)','rgba(245,158,11,.7)','rgba(168,85,247,.7)','rgba(244,63,94,.7)','rgba(96,165,250,.7)'];
+  charts['chartPlatformShare']=new Chart(document.getElementById('chartPlatformShare').getContext('2d'),{
+    type:'doughnut',data:{labels:shareNames,datasets:[{data:shareVals,backgroundColor:colors,borderWidth:0,hoverOffset:8}]},
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{color:'#94a3b8',font:{size:10,family:'Inter'},padding:12,boxWidth:10,boxHeight:10}},
+      tooltip:{backgroundColor:'rgba(255,255,255,.9)',titleColor:'#0f172a',bodyColor:'#64748b',borderColor:'#e2e8f0',borderWidth:1,callbacks:{label:function(ctx){return ctx.label+': '+fmt(ctx.raw)}}}}}
+  });
+
+  var alerts=[
+    {type:'warn',text:'Milky Way showing negative lift (-3.97%). Consider pausing or creative refresh.'},
+    {type:'info',text:'Maltesers confidence at 57% \u2014 needs 7 more days of data for conclusive result.'},
+    {type:'rec',text:'M&M\'s and Mars Bars both above 18% lift \u2014 strong candidates for budget increase.'}
+  ];
+  var alertEl=document.getElementById('platformAlerts');alertEl.innerHTML='';
+  alerts.forEach(function(a){
+    var d=document.createElement('div');d.className='alert-bar '+a.type;d.textContent=a.text;alertEl.appendChild(d);
+  });
+}
+
+var narrStep=0,narrInterval=null,narrNarrating=false;
+function initNarrative(){
+  renderNarrStep();
+  document.getElementById('narrPlay').onclick=function(){
+    if(narrInterval){clearInterval(narrInterval);narrInterval=null;this.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>';return}
+    this.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="4" width="4" height="16"/><rect x="14" y="4" width="4" height="16"/></svg>';
+    narrInterval=setInterval(function(){narrStep=(narrStep+1)%STORY_STEPS.length;renderNarrStep()},6000);
+  };
+  document.getElementById('narrNarrate').onclick=function(){
+    narrNarrating=!narrNarrating;
+    this.classList.toggle('active',narrNarrating);
+    document.getElementById('narrNarratorBox').style.display=narrNarrating?'block':'none';
+  };
+}
+function renderNarrStep(){
+  var step=STORY_STEPS[narrStep];
+  document.getElementById('narrStepTag').textContent='Step '+(narrStep+1)+' of '+STORY_STEPS.length;
+  document.getElementById('narrTitle').textContent=step.title;
+  document.getElementById('narrDesc').textContent=step.desc;
+  var dots=document.getElementById('narrDots');dots.innerHTML='';
+  STORY_STEPS.forEach(function(_,i){
+    var d=document.createElement('button');d.className='narr-dot '+(i===narrStep?'active':'inactive');d.style.border='none';d.style.background=i===narrStep?'var(--platform-blue)':'rgba(255,255,255,.2)';
+    d.onclick=function(){narrStep=i;renderNarrStep()};dots.appendChild(d);
+  });
+  if(DATA)buildCausalChart(DATA.campaigns[0],'chartNarrative');
+}
+
+var chatOpen=false;
+function initChat(){
+  document.getElementById('agentOrb').onclick=toggleChat;
+  document.getElementById('chatOverlay').onclick=toggleChat;
+  document.getElementById('chatClose').onclick=toggleChat;
+  document.getElementById('chatSend').onclick=sendChat;
+  document.getElementById('chatInput').addEventListener('keydown',function(e){if(e.key==='Enter')sendChat()});
+
+  var chips=document.getElementById('chatChips');
+  SUGGESTIONS.forEach(function(s){
+    var chip=document.createElement('button');chip.className='chat-chip';chip.textContent=s;
+    chip.onclick=function(){document.getElementById('chatInput').value=s;sendChat()};
+    chips.appendChild(chip);
+  });
+
+  addChatMsg('assistant','Hello! I\'m LiftLine. I\'ve detected a significant incrementality spike across your Mars product campaigns at Asda, particularly M&M\'s and Mars Bars. Would you like me to explain the \'why\' behind these numbers?');
+}
+
+function toggleChat(){
+  chatOpen=!chatOpen;
+  document.getElementById('chatPanel').classList.toggle('open',chatOpen);
+  document.getElementById('chatOverlay').classList.toggle('open',chatOpen);
+  if(chatOpen)document.getElementById('orbNotif').style.display='none';
+}
+
+function addChatMsg(role,text){
+  var msgs=document.getElementById('chatMessages');
+  var d=document.createElement('div');d.className='chat-msg '+role;
+  var bubble=document.createElement('div');bubble.className='chat-bubble';bubble.textContent=text;
+  var t=document.createElement('div');t.className='chat-time';
+  t.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+  d.appendChild(bubble);d.appendChild(t);msgs.appendChild(d);
+  msgs.scrollTop=msgs.scrollHeight;
+}
+
+function sendChat(){
+  var input=document.getElementById('chatInput');
+  var text=input.value.trim();if(!text)return;
+  input.value='';
+  addChatMsg('user',text);
+  setTimeout(function(){
+    var camp=DATA.campaigns[activeCampIdx];var s=camp.causal_impact_summary;
+    var response='Analysing "'+text+'"... Based on our Causal Impact model, '+brandName(camp)+' at Asda shows '+pct(s.pct_lift)+' incremental lift with '+prob(s.prob_positive_effect)+' confidence. ';
+    if(text.toLowerCase().indexOf('budget')>=0||text.toLowerCase().indexOf('simulate')>=0){
+      response+='I recommend using the Scenario Builder on the Dashboard to simulate spend shifts.';
+    }else if(text.toLowerCase().indexOf('sentiment')>=0){
+      response+='Social sentiment analysis shows a 15% uptick in brand favourability correlating with the Easter campaign.';
+    }else{
+      response+='The lift is 82% driven by the creative refresh and seasonal alignment.';
+    }
+    addChatMsg('assistant',response);
+  },800);
+}
+
+function openApproval(){
+  document.getElementById('modalDesc').textContent='Reallocate 18% of budget from M&M\'s Easter Campaign to underperforming products (Milky Way, Maltesers) based on detected lift plateau at Asda.';
+  document.getElementById('modalImpact').textContent='+4.2% projected total incremental lift over next 14 days';
+  document.getElementById('approvalOverlay').classList.add('open');
+}
+document.getElementById('modalBackdrop').onclick=function(){document.getElementById('approvalOverlay').classList.remove('open')};
+document.getElementById('modalCancel').onclick=function(){document.getElementById('approvalOverlay').classList.remove('open')};
+document.getElementById('modalConfirm').onclick=function(){
+  document.getElementById('approvalOverlay').classList.remove('open');
+  addChatMsg('assistant','Budget reallocation approved. I am now optimising the Mars product portfolio at Asda. You will see the impact reflected in the lift curves within 24 hours.');
+  if(!chatOpen)document.getElementById('orbNotif').style.display='block';
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,26 @@
+uploads = []
+generated = []
+
+[[outputs]]
+id = "nabeQDdbhkxmxYeKGDH_l"
+uri = "file://export/causal_impact_data.json"
+type = "unspecified"
+title = "Campaign Data (6 campaigns, 1.4MB)"
+
+[[outputs]]
+id = "ZTZTVXCpImVVEduGtai18"
+uri = "file://export/architecture.md"
+type = "text"
+title = "Architecture Documentation"
+
+[[outputs]]
+id = "q1MFV2DQAZ1zhz0D2eeNl"
+uri = "file://export/replit.md"
+type = "text"
+title = "Project Documentation"
+
+[[outputs]]
+id = "SkuBoeGaAqkWWMDGUdEOL"
+uri = "file://LiftLine_Presenter_Script.md"
+type = "text"
+title = "LiftLine Presenter Script — All Sections"
